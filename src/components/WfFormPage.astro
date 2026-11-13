@@ -5,7 +5,7 @@
 // - gravityFormId: Gravity Forms iframe from the agency onboarding WP site
 //   (live src is protocol-relative "//onboarding…"; forced to https here) plus
 //   that plugin's gfembed.min.js, which auto-resizes the iframe — both as live.
-// - jotformId: Jotform's script embed (document.write-based, so it stays a
+// - jotform: Jotform's script embed (document.write-based, so it stays a
 //   plain synchronous inline script, as live).
 // Optional intro copy goes in the default slot (rendered above the embed).
 // Pages pass accessibilityWidget={false}: the live site excludes UserWay here.
@@ -17,11 +17,11 @@ export interface Props {
   heading?: string; // banner h1 (defaults to title)
   description?: string;
   gravityFormId?: number;
-  jotformId?: string;
+  jotform?: string; // Jotform form ID (not "formId": check:launch reads formId= as a Gravity Forms id)
 }
-const { title, heading = title, description, gravityFormId, jotformId } = Astro.props;
+const { title, heading = title, description, gravityFormId, jotform } = Astro.props;
 const gfSrc = gravityFormId ? `https://onboarding.apexveterinarymarketing.com/gfembed/?f=${gravityFormId}` : undefined;
-const jfSrc = jotformId ? `https://form.jotform.com/jsform/${jotformId}` : undefined;
+const jfSrc = jotform ? `https://form.jotform.com/jsform/${jotform}` : undefined;
 ---
 
 <BaseLayout title={title} titleTemplate="full" description={description} accessibilityWidget={false}>
