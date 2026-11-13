@@ -1,0 +1,24 @@
+---
+// Blog index pages 2..n (live: /blog?3466fc2e_page=<n>) — same markup as
+// /blog (src/pages/blog/index.astro). Page 1 lives at /blog only.
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import WfBlogIndex from "../../../components/WfBlogIndex.astro";
+import { getBlogIndexPages } from "../../../lib/data/blog";
+
+export async function getStaticPaths() {
+  const pages = await getBlogIndexPages();
+  return pages.slice(1).map((posts, i) => ({ params: { page: String(i + 2) }, props: { posts, totalPages: pages.length } }));
+}
+
+const { posts, totalPages } = Astro.props;
+const page = Number(Astro.params.page);
+---
+
+<BaseLayout
+  title="News | The Latest in Vet Care in Teaneck, NJ | Bergen Veterinary Hospital"
+  titleTemplate="full"
+  description="Stay Updated With The Latest News And Information In Veterinary Care In Teaneck, NJ | Bergen Veterinary Hospital. We Make Sure You're In The Know With Relevant And Informative Articles!"
+  breadcrumb={`Blog — page ${page}`}
+>
+  <WfBlogIndex posts={posts} page={page} totalPages={totalPages} />
+</BaseLayout>

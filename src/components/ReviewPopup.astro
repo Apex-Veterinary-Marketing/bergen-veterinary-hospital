@@ -1,0 +1,139 @@
+---
+// "How'd we do?" review popup — exact replica of the live Webflow "RM" widget
+// (rm-widget markup/classes 1:1, styles in site-webflow.css). Any `.rm-trigger`
+// link opens it. Like → thank-you stage with review-site links (site.ts);
+// Dislike → "What can we improve?" form, sent by email (see
+// WebflowInteractions.astro, form[data-mailto-form]). Replaces the skeleton's
+// ReputationWidget on this site.
+import { getSiteInfo } from "../lib/data/site";
+const site = await getSiteInfo();
+const I = "/images/site/rm/";
+const reviews = [
+  { href: site.googleReviewsLink, icon: "google-white.svg", label: "Google", cls: "" },
+  { href: site.facebookReviewsLink, icon: "facebook-white.svg", label: "Facebook", cls: "facebook" },
+  { href: site.yelpReviewLink, icon: "yelp-white.svg", label: "Yelp", cls: "yelp" },
+].filter((r) => r.href);
+---
+
+<div class="rm-widget" data-rm>
+  <div class="rm-wrapper main" data-rm-wrapper role="dialog" aria-modal="true" aria-labelledby="rm-title-1">
+    <div class="rm-modal main" data-rm-modal>
+      <div class="close" role="button" tabindex="0" aria-label="Close" data-rm-close>×</div>
+      <img src={`${I}puppy-1.png`} alt="" class="rm-pet neutral" data-rm-pet="neutral" />
+      <img src={`${I}puppy-neutral.png`} alt="Pug Happy" class="rm-pet happy" data-rm-pet="happy" />
+      <img src={`${I}puppy-sad.png`} alt="Pug Sad" class="rm-pet sad" data-rm-pet="sad" />
+      <div class="rm-modal-wrapper">
+        <div class="rm-content _1" data-rm-stage="1">
+          <div class="rm-content-wrapper">
+            <div class="rm-modal-header"><h2 class="rm-title" id="rm-title-1">Tell us how we are doing?</h2></div>
+            <div class="rm-options-flex">
+              <div class="rm-options-column-half">
+                <a href="#" class="rm-options-link-block like w-inline-block" data-rm-go="2">
+                  <img src={`${I}paw-like.svg`} alt="Like" class="rm-options-image" />
+                  <div class="rm-options-description">Like</div>
+                  <img src={`${I}like-hand.svg`} alt="" class="rm-option-deco-1" /><img src={`${I}like-heart.svg`} alt="" class="rm-option-deco-2" /><img src={`${I}like-star.svg`} alt="" class="rm-option-deco-3" />
+                </a>
+              </div>
+              <div class="rm-options-column-half">
+                <a href="#" class="rm-options-link-block dislike w-inline-block" data-rm-go="3">
+                  <img src={`${I}paw-dislike.svg`} alt="Dislike" class="rm-options-image" /><img src={`${I}dislike-cross.svg`} alt="" class="rm-option-deco-3" /><img src={`${I}dislike-sad.svg`} alt="" class="rm-option-deco-2" /><img src={`${I}dislike-hand.svg`} alt="" class="rm-option-deco-1" />
+                  <div class="rm-options-description">Dislike</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rm-content _2" data-rm-stage="2">
+          <div class="rm-content-wrapper">
+            <div class="rm-modal-header">
+              <h2 class="rm-title">Thank You Hooman!!</h2>
+              <div class="rm-tagline">Can you please be more specific and leave us a review on your preferred platform.</div>
+            </div>
+            <div class="rm-options-flex">
+              {reviews.map((r) => (
+                <div class="rm-options-column-third">
+                  <a rel="me nofollow noopener" href={r.href} target="_blank" class="rm-social-link-block w-inline-block">
+                    <div class:list={["rm-social-icon-wrapper", r.cls]}><img src={`${I}${r.icon}`} alt={r.label} class="rm-social-icon" /></div>
+                    <div class="rm-options-description small">Leave a review on <strong>{r.label} →</strong></div>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div class="rm-content _3" data-rm-stage="3">
+          <div class="rm-content-wrapper">
+            <div class="w-form">
+              <form name="wf-form-Reputation-Management" data-name="Reputation Management" data-subject="Website feedback: what can we improve?" data-mailto-form>
+                <div class="rm-modal-header">
+                  <h2 class="rm-title">What Can We Improve?</h2>
+                  <div class="rm-tagline">Please tell us what we can improve. We love to hear from our clients. Please let us know if there are any areas that you think we could improve upon.</div>
+                </div>
+                <div class="rm-form-flex">
+                  <div class="rm-form-column">
+                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Name" placeholder="Name" type="text" id="rm-Name" required aria-label="Name" /></div>
+                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Phone-Number" placeholder="Phone Number" type="text" id="rm-Phone-Number" required aria-label="Phone Number" /></div>
+                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Email" placeholder="Email" type="email" id="rm-Email" required aria-label="Email" /></div>
+                  </div>
+                  <div class="rm-form-column _2nd">
+                    <div class="field-group-2"><textarea placeholder="Message" maxlength="5000" id="rm-Message" name="Message" class="textarea w-input" aria-label="Message"></textarea></div>
+                    <input type="submit" class="submit w-button" value="Submit" />
+                  </div>
+                </div>
+              </form>
+              <div class="success-message w-form-done"><div>Thank you! Your submission has been received!</div></div>
+              <div class="error-message w-form-fail"><div>Oops! Something went wrong while submitting the form.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Live IX2: wrapper fades in, modal settles from a slight scale; stages swap by display. */
+  .rm-wrapper.main.is-open { display: flex; animation: motion-fade-in var(--motion-duration-slow) var(--motion-ease-webflow); }
+  .rm-wrapper.main.is-open .rm-modal.main { animation: motion-pop var(--motion-duration-slow) var(--motion-ease-webflow); }
+  [data-rm] .rm-modal-wrapper .rm-content { display: none; }
+  [data-rm] .rm-modal-wrapper .rm-content.is-active { display: flex; }
+  [data-rm] .rm-modal .rm-pet { display: none; }
+  [data-rm] .rm-modal .rm-pet.is-active { display: block; }
+  [data-rm] .close { cursor: pointer; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-rm]");
+  if (root) {
+    const wrapper = root.querySelector<HTMLElement>("[data-rm-wrapper]")!;
+    const stage = (n: string) => {
+      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.toggle("is-active", s.dataset.rmStage === n));
+      const pet = n === "2" ? "happy" : n === "3" ? "sad" : "neutral";
+      root.querySelectorAll<HTMLElement>("[data-rm-pet]").forEach((p) => p.classList.toggle("is-active", p.dataset.rmPet === pet));
+    };
+    let lastFocus: Element | null = null;
+    const open = () => {
+      lastFocus = document.activeElement;
+      stage("1");
+      wrapper.classList.add("is-open");
+      document.body.classList.add("has-open-modal");
+      root.querySelector<HTMLElement>("[data-rm-close]")?.focus();
+    };
+    const close = () => {
+      wrapper.classList.remove("is-open");
+      document.body.classList.remove("has-open-modal");
+      (lastFocus as HTMLElement | null)?.focus?.();
+    };
+    stage("1");
+    document.addEventListener("click", (e) => {
+      const t = (e.target as Element).closest(".rm-trigger");
+      if (t) { e.preventDefault(); open(); }
+    });
+    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); stage(a.dataset.rmGo!); }));
+    const closeBtn = root.querySelector<HTMLElement>("[data-rm-close]")!;
+    closeBtn.addEventListener("click", close);
+    closeBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); } });
+    wrapper.addEventListener("click", (e) => { if (e.target === wrapper) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrapper.classList.contains("is-open")) close(); });
+  }
+</script>

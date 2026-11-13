@@ -46,3 +46,14 @@ export const REVIEW_LABELS: Record<ReviewPlatformKey, string> = {
   facebook: "Facebook",
   yelp: "Yelp",
 };
+
+// Raw glyphs (the same IcoMoon font, as Webflow's "Custom Icons" family) —
+// the Webflow-replica header/footer render the character itself inside
+// `.social-icon.ci-font`, exactly as the live site's CMS "icon" field does.
+// Codepoints read from the live bergenvet.com markup.
+export const SOCIAL_GLYPHS: Partial<Record<SocialIconKey, string>> = {
+  facebook: "",
+  google: "",
+  instagram: "",
+};
+export const PAW_GLYPH = ""; // footer "Made with love" paw

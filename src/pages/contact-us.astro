@@ -1,18 +1,41 @@
 ---
+// /contact-us — replica of the live bergenvet.com Contact Us page (Webflow
+// V2.5): two photos around the "General Information Request" button, then the
+// shared "Patient Forms" button grid (a Webflow symbol, also on
+// /appointment-request and /online-forms).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
-import LocationSection from "../components/LocationSection.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
 ---
 
-<BaseLayout title="Contact Us" description="Get in touch with our team.">
-  <PageHeaderBanner heading="Contact Us" />
-  <div class="page-section">
-    <GravityFormEmbed formId="contact" context="contact" heading="Send Us a Message" />
+<BaseLayout
+  title="Contact Us I Bergen Veterinary Hospital"
+  titleTemplate="full"
+  description="We provide exceptional veterinary care services in Teaneck, NJ Call or visit us today!"
+>
+  <WfPageHeader title="Contact Us" />
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="contact-wrapper">
+        <div class="contact-grid">
+          <div class="w-node-b879b702-e66e-a3e9-7502-2443d2416264-59e177ee">
+            <img src="/images/site/contact-us/contact-dog1.jpg" width="380" height="440" alt="Dog looking up at the camera" class="contact-image" loading="lazy" />
+          </div>
+          <div class="contact-box-content w-node-_949ac912-66db-3af2-4f7f-6c22aeb9fcb6-59e177ee">
+            <a href="/general-information-request" class="button button-medium w-button">General Information Request</a>
+          </div>
+          <div class="w-node-eddae520-f452-ffb3-6f93-85807007159e-59e177ee">
+            <img src="/images/site/contact-us/contact-dog2.jpeg" width="328" height="415" alt="Dog resting its head" class="contact-image" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <LocationSection />
+  <div class="general-section">
+    <div class="container w-container">
+      <h2 class="display-2 text-center">Patient Forms</h2>
+      <div class="grid-4 patient-form-grid">
+        <a href="/new-patient-form" class="button button-medium patient-form-button w-button w-node-_263eb6cf-e2da-6797-d558-ad0b24804031-2480402b">New Patient Form</a><a href="/consent-form" class="button button-medium patient-form-button w-button"> Consent Form</a><a href="/anesthesia-surgery-consent-form" class="button button-medium patient-form-button hide w-button">Anesthesia &amp; Surgery Consent Form</a><a href="/consent-for-antibiotic-use-without-proper-diagnostic-testing-form" class="button button-medium patient-form-button hide w-button">Consent for Antibiotic Use Without Proper Diagnostic Testing Form</a><a href="/consent-against-medical-advice-form" class="button button-medium patient-form-button hide w-button">Consent Against Medical Advice Form</a><a href="/heartworm-test-waiver" class="button button-medium patient-form-button hide w-button">Heartworm Test Waiver</a><a href="/telemedicine-consent-form" class="button button-medium patient-form-button hide w-button">Telemedicine Consent Form</a><a href="/records-release-form" class="button button-medium patient-form-button w-button">Records Release Form</a>
+      </div>
+    </div>
+  </div>
 </BaseLayout>
-
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-</style>

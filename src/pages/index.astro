@@ -1,99 +1,245 @@
 ---
-// Homepage. Not grounded in a staged real-markup reference (the V2
-// homepage export wasn't part of the files read for this build) — section
-// choice/order is a reasonable generic default (Hero → About Us → featured
-// services → Why Choose Us → testimonials → CTA → location), easy to
-// reorder per client. About Us added 2026-09-08, directly beneath Hero
-// per direct instruction. ReviewsBand no longer lives here — it's mounted
-// site-wide via Footer.astro (also 2026-09-08). Testimonials are
-// CMS-powered (testimonials collection, also 2026-09-08) rather than a
-// hardcoded prop array. See Skeleton-Build-Spec.md §5/§6.
+// Homepage — exact replica of the live bergenvet.com homepage (Webflow,
+// template V2.5). Section order and markup follow the live page 1:1 (class
+// names are the Webflow ones; styles in src/styles/site.css):
+//   hero video → photo collage + practice video → "Expert veterinary care"
+//   intro → home doctor (CMS, showOnHome) → 3 service cards → check-up CTA
+//   band → reviews & testimonials slider (CMS testimonials).
+// The three service cards are hand-built on the live site (not the
+// CMS "featured" flag), so their copy lives here.
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import Section from "../components/Section.astro";
-import ServiceGrid from "../components/ServiceGrid.astro";
-import FeatureSplit from "../components/FeatureSplit.astro";
-import TestimonialSlider from "../components/TestimonialSlider.astro";
-import CtaBand from "../components/CtaBand.astro";
-import LocationSection from "../components/LocationSection.astro";
-import BeforeYourVisit from "../components/BeforeYourVisit.astro";
-import { getFeaturedServices } from "../lib/data/services";
+import WfBookAppointment from "../components/WfBookAppointment.astro";
 import { getSiteInfo } from "../lib/data/site";
+import { getHomeDoctors } from "../lib/data/doctors";
 import { getAllTestimonials } from "../lib/data/testimonials";
-import { visitTips } from "../data/visit-tips";
-import bannerGeneric from "../assets/banner-generic.png";
 
 const site = await getSiteInfo();
-const featuredServices = await getFeaturedServices();
+const [doctor] = await getHomeDoctors();
 const testimonials = await getAllTestimonials();
+const contactHref = "mailto:info@bergenvet.com?subject=General%20Information%20Request";
+const pharmacyHref = "https://bergenvet.covetruspharmacy.com/";
+const city = site.addressLocality || "Teaneck";
+
+const serviceCards = [
+  {
+    node: "w-node-be0c6237-c526-3220-d650-9f5809613c33-59e177e8",
+    icon: "/images/site/icon-service-dental-cleaning.svg",
+    heading: "Dental Care",
+    text: "Regular dental cleanings are important in maintaining your pet’s teeth as well as their overall health.",
+    href: "/services/pet-dental-cleanings-near-me",
+  },
+  {
+    node: "w-node-_99962530-0c95-4bf7-6577-e4e512d53836-59e177e8",
+    icon: "/images/site/icon-service-internal-medicine.svg",
+    heading: "SURGERY",
+    text: "We provide internal surgery with experienced veterinarians to give your pet the specialized care they need.",
+    href: "/services/internal-surgery",
+  },
+  {
+    node: "w-node-_1b647c1d-d8aa-4be0-9276-b620848d1e97-59e177e8",
+    icon: "/images/site/icon-service-vaccinations.svg",
+    heading: "Emergency Care",
+    text: "We provide expert emergency care for pets facing life-threatening conditions.",
+    href: "/services/emergency-care",
+  },
+];
 ---
 
-<BaseLayout title={`${site.practiceName} | Veterinary Care`} titleTemplate="full" description={`Compassionate veterinary care from ${site.practiceName}.`}>
-  <Hero
-    eyebrow="Welcome to"
-    heading={site.practiceName}
-    subheading="Compassionate, comprehensive care for every stage of your pet's life."
-    ctaText={site.bookingLabel || "Book Now"}
-    ctaHref={site.bookingUrl || "/contact-us"}
-    secondaryCtaText="Our Services"
-    secondaryCtaHref="/services"
-    image={bannerGeneric}
-  />
-
-  <div data-reveal>
-    <FeatureSplit heading="About Us" ctaText="Meet the Team" ctaHref="/meet-the-team">
-      <p>A short introduction to the practice goes here — replace with real client copy about who you are, how long you've served the area, and what pet owners can expect.</p>
-    </FeatureSplit>
+<BaseLayout
+  title="High-Quality Vet Hospital in Teaneck, NJ | Bergen Veterinary Hospital"
+  titleTemplate="full"
+  description={`Did You Search For "Vet Near Me"? We've Got You Covered. Bergen Veterinary Hospital Has Quality Vet Care In Teaneck.`}
+>
+  <div class="hero">
+    <div class="hero-background w-background-video w-background-video-atom">
+      <video autoplay loop muted playsinline poster="/video/hero-poster.jpg" aria-hidden="true">
+        <source src="/video/hero.mp4" type="video/mp4" />
+        <source src="/video/hero.webm" type="video/webm" />
+      </video>
+      <div class="container container-hero-home-page w-container">
+        <div class="hero-content">
+          <div class="hero-tagline-home" data-ix="up">WELCOME TO</div>
+          <img src={site.logoColor || "/images/bergenvet-logo.webp"} alt={site.practiceName} class="image" />
+          <div class="cta-wrapper cta-wrapper-flex-home" data-ix="up" data-ix-delay="200">
+            <a href={pharmacyHref} target="_blank" rel="noopener" class="button w-inline-block w-node-b441c771-9792-221d-fc1c-5af677fc6a5f-59e177e8"><div class="text-button">Online pharmacy</div></a>
+            <a href={contactHref} class="button whithe-version services-button w-inline-block"><div class="text-button">Contact Us</div></a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  {featuredServices.length > 0 && (
-    <div data-reveal>
-      <Section tone="soft">
-        <h2 class="home-heading">Our Services</h2>
-        <ServiceGrid services={featuredServices} />
-      </Section>
+  <div class="general-section no-margin gray-bg show-mobile">
+    <div class="container collage-container w-container">
+      <div class="mt-2 height-auto">
+        <div class="gallery-grid">
+          <a href="#" class="office-gallery-lightbox height-auto-mobileut w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239240-f023923f" data-ix="left">
+            <img src="/images/site/gallery-building.jpg" alt="Bergen Veterinary Hospital building on Teaneck Rd" class="office-gallery-thumbnail gallery" />
+          </a>
+          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239242-f023923f" data-ix="up">
+            <img src="/images/site/gallery-team-dog.jpg" alt="Bergen Veterinary Hospital team with a dog" class="office-gallery-thumbnail gallery top-20" />
+          </a>
+          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-_2f0ce9bc-c039-8b97-b632-c7c4765423b0-f023923f" data-ix="up">
+            <img src="/images/site/gallery-exam.jpg" alt="Veterinary team examining a dog" class="office-gallery-thumbnail gallery top-20" />
+          </a>
+        </div>
+      </div>
+      <div class="center-content">
+        <div class="div-block-85">
+          <div style="padding-top: 56.27659574468085%" class="video w-video w-embed">
+            <iframe
+              class="embedly-embed"
+              src="https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fplayer.vimeo.com%2Fvideo%2F1197845298%3Fapp_id%3D122963&dntp=1&display_name=Vimeo&url=https%3A%2F%2Fvimeo.com%2F1197845298%3Fshare%3Dcopy%26fl%3Dsv%26fe%3Dci&image=https%3A%2F%2Fi.vimeocdn.com%2Fvideo%2F2164275011-e36366341efb8688afecd5aab5aba517c76f11e21bce2de161726c44fe5ef756-d_1280%3Fregion%3Dus&type=text%2Fhtml&schema=vimeo"
+              width="940"
+              height="529"
+              scrolling="no"
+              allowfullscreen
+              title="Bergen Veterinary Hospital video"
+              loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="general-section new-spacing small-space">
+    <div class="container practice-information-container w-container">
+      <div class="text-center margin-50">
+        <h4 class="section-title-top">Your pet's health is our priority</h4>
+        <h2 class="section-title">EXPERT VETERINARY CARE IN {city}</h2>
+        <div class="section-line-animation-div"><div class="color-line"></div></div>
+      </div>
+      <div class="content-center">
+        <div class="text-block-practice-information">
+          <p class="paragraph first-section-home" data-ix="up">
+            Bergen Veterinary Hospital proudly serves New Jersey. We take pride in providing our patients with the best care, doing everything in our hands for the health and safety of your
+            four-legged friends. We work to make sure your pet is the healthiest they can be, and to reciprocate the unconditional love they give to us.
+          </p>
+        </div>
+        <div class="image-practice-information" data-ix="up"><img src="/images/site/team-photo.jpg" alt="The Bergen Veterinary Hospital team" class="image-3" loading="lazy" /></div>
+      </div>
+    </div>
+  </div>
+
+  {doctor && (
+    <div class="general-section no-margin new-padding light-blue-bg">
+      <div class="container doctors-section-home w-container">
+        <div class="collection-list-wrapper-2">
+          <div class="doctors-section-grid">
+            <div class="doctor-image-wrapper doctor-image-home w-node-_105c439d-cf6d-dfb6-f25f-f083c0b38e2b-59e177e8" data-ix="left">
+              {doctor.data.mainImage && (
+                <Image src={doctor.data.mainImage} alt={doctor.data.imageAltText || "Doctor's Headshot"} class="grid-image w-node-bcc7b420-5e5d-5151-e155-707f4c3ef12b-59e177e8" widths={[480, 800, 1080]} sizes="(max-width: 767px) 100vw, 480px" />
+              )}
+            </div>
+            <div class="content-grid-wrapper doctors-bio-home w-node-_90fc006c-d2f2-99d6-614b-9e1bd7b17f24-59e177e8" data-ix="up">
+              <div class="div-block-8">
+                <h4 class="section-title-top">Skillful, Compassionate care</h4>
+                <h2 class="display-2">{doctor.data.name}</h2>
+                {doctor.data.bioShort && <div class="content-rt doctor-bio-home w-richtext" set:html={doctor.data.bioShort} />}
+              </div>
+              <div class="cti-wrapper met-the-doctor-home">
+                <div class="inline-block">
+                  <a href="/meet-the-team" class="button button-color-outline w-inline-block"><div>More About&nbsp;</div><div>{doctor.data.shortName || doctor.data.name}</div></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )}
 
-  <div data-reveal>
-    <FeatureSplit heading="Why Choose Us" ctaText="Our Services" ctaHref="/services" reverse>
-      <p>A short paragraph about the practice's approach to care goes here — replace with real client copy.</p>
-    </FeatureSplit>
-  </div>
+  <section class="general-section new-spacing small-space">
+    <div class="w-layout-blockcontainer container services-section w-container">
+      <div class="w-layout-grid services-homepage-grid">
+        {serviceCards.map((card, i) => (
+          <div class:list={["services-div-block", card.node]} data-ix="right">
+            <img src={card.icon} alt="" class="graphic-icon homepage" loading="lazy" />
+            <h3 class="featured-service-heading">{card.heading}</h3>
+            <div class="section-line-animation-services-div"><div class="color-line-services"></div></div>
+            <p class="paragraph home-services">{card.text}</p>
+            <a href={card.href} class="button blue-text w-button">Learn More</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
-  <div data-reveal>
-    <Section tone="soft">
-      <BeforeYourVisit tips={visitTips} />
-    </Section>
-  </div>
+  <WfBookAppointment />
 
-  <div data-reveal>
-    {/* dark tone, added with Section (2026-09-21) — proves the tone system's
-       heading/link contrast fix on a real page; also closes a real gap this
-       block had (every other home section has an intro heading, this
-       didn't). "alt" tone is Section's other dark option, meant for a
-       section with a real background image behind it — nothing on this
-       page needs that yet (see Plan.md item A4), so it isn't demoed here. */}
-    <Section tone="dark">
-      <h2 class="home-heading">What Our Clients Say</h2>
-      <TestimonialSlider
-        testimonials={testimonials.map((t) => ({
-          name: t.data.name,
-          testimonial: t.data.testimonial,
-          image: t.data.image,
-          imageAltText: t.data.imageAltText,
-        }))}
-      />
-    </Section>
-  </div>
-
-  <CtaBand heading="Ready to schedule a visit?" />
-
-  <div data-reveal>
-    <LocationSection />
-  </div>
+  {testimonials.length > 0 && (
+    <section class="general-section no-margin new-padding light-blue-bg">
+      <div class="container testimonial-container w-container">
+        <div class="text-center margin-40">
+          <h4 class="section-title-top">SUCCESS STORIES</h4>
+          <h2 class="section-title">REVIEWS &amp; TESTIMONIALS</h2>
+          <div class="section-line-animation-div"><div class="color-line"></div></div>
+        </div>
+        <div class="slider w-slider" role="region" aria-roledescription="carousel" aria-label="Client testimonials" data-slider>
+          <div class="mask w-slider-mask">
+            {testimonials.map((t, i) => (
+              <div class="slide w-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${testimonials.length}`} aria-hidden={i === 0 ? undefined : "true"}>
+                <div class="testimonial">
+                  <p class:list={["paragraph", i > 0 && "testimonial-paragraph"]} set:html={t.data.testimonial} />
+                  {t.data.image && <Image src={t.data.image} alt="" class="google-testimonial-icon" width={80} />}
+                  <h3 class="patients-name-testimonial">- {t.data.name} -</h3>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button type="button" class="left-arrow w-slider-arrow-left" aria-label="Previous testimonial" data-slider-prev><div class="iconleft w-icon-slider-left"></div></button>
+          <button type="button" class="right-arrow w-slider-arrow-right" aria-label="Next testimonial" data-slider-next><div class="icon-right w-icon-slider-right"></div></button>
+          <div class="slide-nav w-slider-nav w-slider-nav-invert w-round" data-slider-nav>
+            {testimonials.map((_, i) => (
+              <button type="button" class:list={["w-slider-dot", i === 0 && "w-active"]} aria-label={`Show slide ${i + 1} of ${testimonials.length}`}></button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
-<style>
-  .home-heading { text-align: center; margin: 0 0 var(--space-lg); }
+<style is:global>
+  /* Webflow w-slider "slide" animation: every slide is translated by the active index. */
+  .w-slider .w-slide { transition: transform var(--motion-duration-slide) var(--motion-ease-webflow); }
+  .w-slider button.w-slider-arrow-left,
+  .w-slider button.w-slider-arrow-right,
+  .w-slider button.w-slider-dot { border: 0; padding: 0; background-color: transparent; font: inherit; color: inherit; }
+  .w-slider button.w-slider-dot { background-color: var(--wf-ffffff66); }
+  .w-slider button.w-slider-dot.w-active { background-color: var(--white); }
+  .w-slider-nav-invert button.w-slider-dot { background-color: var(--wf-22222266); }
+  .w-slider-nav-invert button.w-slider-dot.w-active { background-color: var(--wf-222222); }
+  .w-slider .w-slider-nav { margin: auto; }
+  .w-slider .w-slider-dot { margin: 0 3px 0.5em; }
+
 </style>
+
+<script>
+  // Testimonials slider (live: Webflow w-slider, infinite, no autoplay).
+  document.querySelectorAll<HTMLElement>("[data-slider]").forEach((slider) => {
+    const slides = [...slider.querySelectorAll<HTMLElement>(".w-slide")];
+    const dots = [...slider.querySelectorAll<HTMLElement>(".w-slider-dot")];
+    let index = 0;
+    const go = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => {
+        s.style.transform = `translateX(${-index * 100}%)`;
+        s.setAttribute("aria-hidden", String(n !== index));
+      });
+      dots.forEach((d, n) => d.classList.toggle("w-active", n === index));
+    };
+    slider.querySelector("[data-slider-prev]")?.addEventListener("click", () => go(index - 1));
+    slider.querySelector("[data-slider-next]")?.addEventListener("click", () => go(index + 1));
+    dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
+    let x0: number | null = null;
+    slider.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  });
+</script>

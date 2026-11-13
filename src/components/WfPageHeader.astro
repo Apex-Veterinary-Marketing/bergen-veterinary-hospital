@@ -1,0 +1,27 @@
+---
+// Interior-page header banner — replica of the live Webflow "page-header"
+// (V2.5 pattern: title over the cover photo + overlay). Used by every page
+// except the homepage. `image` defaults to the site's template cover photo;
+// CMS templates pass their own (e.g. a service's page-header image).
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+export interface Props {
+  title?: string; // omit for banners the live page renders without a title
+  image?: ImageMetadata | string;
+  titleClass?: string; // extra classes on the h1 (live: "display-1 banner-title" by default)
+}
+const { title, image = "/images/site/template-main-cover-image.jpg", titleClass = "display-1 banner-title" } = Astro.props;
+---
+
+<div class="page-header">
+  <div class="container w-container">
+    <div class="page-header-content">
+      {title && <h1 class={titleClass}>{title}</h1>}
+      <slot />
+    </div>
+  </div>
+  <div class="page-header-overlay"></div>
+  {typeof image === "string"
+    ? <img src={image} alt="" class="page-header-background-image" />
+    : <Image src={image} alt="" class="page-header-background-image" widths={[800, 1280, 1920]} sizes="100vw" />}
+</div>

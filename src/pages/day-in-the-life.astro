@@ -1,0 +1,112 @@
+---
+// A Day in the Life — exact replica of the live bergenvet.com /day-in-the-life
+// (Webflow, template V2.5): page header → intro + Vimeo video → "Call Or
+// Visit Us Today!" location block (practice info, socials, Google map).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import { getSiteInfo } from "../lib/data/site";
+import { phoneHref } from "../lib/utils/phone";
+import { getAllSocialLinks } from "../lib/data/socialLinks";
+import { SOCIAL_GLYPHS } from "../lib/icons/social";
+
+const site = await getSiteInfo();
+const socialsAll = await getAllSocialLinks();
+// Live order of the "Follow Us" social list on this page.
+const socials = ["google", "facebook", "instagram"].map((k) => socialsAll.find((s) => s.data.icon === k)).filter((s) => !!s);
+---
+
+<BaseLayout
+  title="A Day in the Life of a Vet & Vet Tech | Bergen Veterinary Hospital"
+  titleTemplate="full"
+  description="Go behind the scenes at Bergen Veterinary Hospital in Teaneck, NJ. See a day in the life of our veterinarians and vet techs as they care for your pets."
+>
+  <WfPageHeader title="A Day in the Life" titleClass="" />
+
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="content-box">
+        <h2>Behind the Scenes With Our Veterinary Team</h2>
+        <p>
+          Ever wondered what happens after you drop your pet off for an appointment? Follow along as our veterinarians and veterinary technicians walk you through a typical day at Bergen Veterinary
+          Hospital in Teaneck, NJ, from morning exams and surgeries to lab work, client calls, and plenty of snuggles in between.
+        </p>
+        <p>Our team works together every day to give your pet compassionate, high-quality care. Watch the video below to meet the people who make it happen.</p>
+        <div>
+          <div class="w-embed">
+            <div style="position: relative; padding-top: 56.25%; width: 100%; border-radius: 12px; overflow: hidden; margin-top: 24px">
+              <iframe
+                src="https://player.vimeo.com/video/1238045178?h=0363b26bc9&amp;title=0&amp;byline=0&amp;portrait=0"
+                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0"
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+                allowfullscreen
+                loading="lazy"
+                title="A Day in the Life at Bergen Veterinary Hospital"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="grid-2">
+        <div class="content-grid-wrapper w-node-_8d2a32e6-c560-7f26-2c88-d4084db49029-4db49026">
+          <h2 class="display-2">Call Or Visit Us Today!</h2>
+          <div class="display-decoration"></div>
+          <div class="w-dyn-list">
+            <div role="list" class="w-dyn-items">
+              <div role="listitem" class="w-dyn-item">
+                <div class="location-info-grid">
+                  <div class="location-info-block">
+                    <h3 class="location-info-heading">Phone</h3>
+                    <a href={phoneHref(site)} class="link-text">{site.phoneNumber}</a>
+                  </div>
+                  {site.address && (
+                    <div id="office-hours" class="location-info-block">
+                      <h3 class="location-info-heading">Address</h3>
+                      <a href={site.addressLink} class="link-text w-inline-block"><div>{site.address}</div><div>{site.addressLine2}</div></a>
+                    </div>
+                  )}
+                  {site.hours && (
+                    <div class="location-info-block w-node-df77f689-c89f-148d-c103-240a4b6e8afb-4db49026">
+                      <h3 class="location-info-heading">Hours</h3>
+                      <div class="location-info-rt w-richtext" set:html={site.hours} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="location-info-grid mt-1">
+            <div class="location-info-block w-node-_2fd92802-b2f9-75d7-333f-2a91916beb19-4db49026">
+              <h3 class="location-info-heading">Follow Us</h3>
+              <div class="location-social-wrapper">
+                <div class="w-dyn-list">
+                  <div role="list" class="social-collection-list w-dyn-items">
+                    {socials.map((s) => (
+                      <div role="listitem" class="w-dyn-item">
+                        <a rel="me nofollow noopener" href={s!.data.link} target="_blank" class="social-icon-link large w-inline-block" aria-label={s!.id}><div class="social-icon ci-font" aria-hidden="true">{SOCIAL_GLYPHS[s!.data.icon]}</div></a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {site.mapEmbedLink && (
+          <div class="location-info-map-collection-list-wrapper w-dyn-list w-node-_3d02aae7-fcf7-d7ba-0587-87fd86cd8ce2-4db49026">
+            <div role="list" class="location-info-map-collection-list w-dyn-items">
+              <div role="listitem" class="location-info-map-collection-item w-dyn-item">
+                <div class="location-map-embed w-embed w-iframe">
+                  <iframe src={site.mapEmbedLink} width="100%" height="100%" style="border: 0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title={`Map to ${site.practiceName}`}></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

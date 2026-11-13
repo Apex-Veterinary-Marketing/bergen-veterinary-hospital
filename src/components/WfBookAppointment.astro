@@ -1,0 +1,15 @@
+---
+// "Do you need a pet check-up?" CTA band — replica of the live Webflow
+// section (filled-section overlay-image). Used on Home and Meet the Team.
+import { getSiteInfo } from "../lib/data/site";
+const site = await getSiteInfo();
+---
+
+<div class="filled-section overlay-image">
+  <div class="container book-appointment w-container">
+    <div class="w-layout-grid grid-9">
+      <div class="div-block-5 w-node-_99e18f7c-8906-6acd-c56d-8fb277aa4fd8-77aa4fd5"><h4 class="section-title-top white">DO YOU NEED A PET CHECK-UP IN {site.cityState || "Teaneck, NJ"}?</h4></div>
+      <div class="div-block-4"><a href="mailto:info@bergenvet.com?subject=Book%20Appointment" class="button emergency-button w-button" data-ix="fade">Book Your Appointment Today</a></div>
+    </div>
+  </div>
+</div>

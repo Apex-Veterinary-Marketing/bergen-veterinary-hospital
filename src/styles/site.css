@@ -1,0 +1,92 @@
+/*
+ * BERGEN VETERINARY HOSPITAL — site stylesheet (Webflow replica).
+ *
+ * This site is an exact replica of the client's live Webflow build
+ * (bergenvet.com, template V2.5). The rules below are that site's own
+ * stylesheet, converted to the token contract:
+ *   - every color is a token (Tier 1 = the live Webflow "Base" collection;
+ *     other literals = the --wf-* replica tokens in tokens.css)
+ *   - transition durations use the --motion-* tokens
+ *   - Webflow's #w-node-* grid-placement ids became .w-node-* classes
+ *   - images are self-hosted under /images/site/
+ * Webflow's framework CSS (normalize + .w-* widgets) is vendor code and is
+ * served unchanged from public/css/webflow.css.
+ *
+ * Class names match the Webflow Designer 1:1 (see the
+ * vet-template-v2-5-design-system skill), so a class found on the live site
+ * can be looked up here directly. Edit values here, not in components.
+ */
+@import "./site-webflow.css";
+
+/* ---------------------------------------------------------------------------
+ * Site-wide custom code (Webflow: Project Settings → Custom Code, head)
+ * ------------------------------------------------------------------------ */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.header-icon {
+  fill: currentColor;
+}
+.nav-call-desktop .button {
+  padding: 0.5em 0;
+  font-size: 1.125em;
+}
+.nav-actions-contact-mobile .button {
+  padding: 1em 1em;
+  font-size: 0.9em;
+}
+/* Paw bullets in rich text */
+.services-content-rt ul,
+.content-rt ul {
+  padding-left: 0.5em;
+  list-style: none;
+}
+.services-content-rt ul li,
+.content-rt ul li {
+  position: relative;
+  padding-left: 2em;
+  list-style: none;
+  vertical-align: top;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+.services-content-rt ul li::before,
+.content-rt ul li::before {
+  content: url(/images/site/template-bullet-paw.svg);
+  position: absolute;
+  top: -0.375em;
+  bottom: auto;
+  left: 0;
+  right: auto;
+  font-weight: bold;
+  font-size: 2em;
+  width: 0.6em;
+}
+.services-content-rt ul li:nth-child(odd)::before,
+.content-rt ul li:nth-child(odd)::before {
+  content: url(/images/site/template-bullet-paw2.svg);
+}
+/* UserWay button position (same overrides as the live site) */
+body .uwy.userway_p1 .userway_buttons_wrapper {
+  top: auto !important;
+  right: auto !important;
+  left: 4.5em !important;
+  bottom: 1.25em !important;
+}
+@media only screen and (max-width: 1080px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    top: auto !important;
+    right: -2em !important;
+    left: auto !important;
+    bottom: 18px !important;
+  }
+}
+@media only screen and (min-width: 768px) and (max-width: 991px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    top: auto !important;
+    right: 3em !important;
+    left: auto !important;
+    bottom: 18px !important;
+  }
+}

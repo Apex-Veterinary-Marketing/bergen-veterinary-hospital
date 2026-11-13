@@ -1,15 +1,15 @@
 ---
-// CMS-powered staff detail. Grounded in the real V2 export's
-// detail_staff.html: identical .doctors-flex structure to
-// detail_doctors.html except ONE image (no secondaryImage, no
-// rounded-corners on the export's plain staff image) and no bioShort —
-// matches Staff's schema being a strict subset of Doctors' (content.config.ts).
-// Page-specific markup, sibling of /doctors/[slug].astro — see Progress.md
-// 2026-09-02 and Plan.md §8.
+// Staff page — replica of the live Webflow "Staff Members Template"
+// (detail_staff, read from the Webflow Designer tree; the live site has no
+// staff items yet, so this builds no pages until src/content/staff/ has
+// entries). Same shape as the Doctors template: banner with the name (plain
+// h1), then .doctors-flex: image (.image-fluid, not rounded) + "Meet" / name /
+// bio. The template has no SEO title/description set; the name and position
+// are used.
 import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import { getAllStaff, getStaffBySlug } from "../../lib/data/staff";
+import WfPageHeader from "../../components/WfPageHeader.astro";
+import { getAllStaff } from "../../lib/data/staff";
 
 export async function getStaticPaths() {
   const staff = await getAllStaff();
@@ -17,46 +17,37 @@ export async function getStaticPaths() {
 }
 
 const { staffMember } = Astro.props;
-const heading = staffMember.data.name;
+const name = staffMember.data.name;
 
 const graph = [
   {
     "@type": "Person",
     "@id": "#person",
-    name: heading,
+    name,
     jobTitle: staffMember.data.position || undefined,
     worksFor: { "@id": "#business" },
   },
 ];
 ---
 
-<BaseLayout title={heading} description={staffMember.data.position} schemaGraph={graph}>
-  <PageHeaderBanner heading={heading} />
-
+<BaseLayout title={name} titleTemplate="full" description={staffMember.data.position ? `${name}, ${staffMember.data.position}` : undefined} schemaGraph={graph} breadcrumb={name}>
+  <WfPageHeader title={name} titleClass="" />
   <div class="general-section">
-    <div class="doctors-flex">
-      <div class="doctors-flex__images">
-        {staffMember.data.image && (
-          <Image src={staffMember.data.image} alt={staffMember.data.imageAltText || heading} class="doctors-flex__image" />
-        )}
-      </div>
-      <div class="doctors-flex__content">
-        <p class="doctors-flex__eyebrow">Meet</p>
-        <h2 class="doctors-flex__heading">{heading}</h2>
-        {staffMember.data.position && <p class="doctors-flex__position">{staffMember.data.position}</p>}
-        {staffMember.data.bio && <div class="content-rt" set:html={staffMember.data.bio} />}
+    <div class="container w-container">
+      <div class="doctors-flex">
+        <div class="doctor-box-image-wrapper w-node-_11b70e3b-5d95-48ac-ddb1-2018b46f6571-59e177f6">
+          {staffMember.data.image && (
+            <Image src={staffMember.data.image} alt={staffMember.data.imageAltText || `Portrait of ${name}`} class="image-fluid" widths={[480, 800, 1150]} sizes="(max-width: 767px) 100vw, 575px" />
+          )}
+        </div>
+        <div class="doctor-box-content w-node-_91c83f16-294a-8a9e-fcc5-5513f2f05e44-59e177f6">
+          <div class="doctor-box-heading-wrapper">
+            <div class="pre-heading">Meet</div>
+            <h2>{name}</h2>
+          </div>
+          {staffMember.data.bio && <div class="content-rt w-richtext" set:html={staffMember.data.bio} />}
+        </div>
       </div>
     </div>
   </div>
 </BaseLayout>
-
-<style>
-  .general-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .doctors-flex { display: flex; flex-wrap: wrap; gap: var(--space-xl); align-items: flex-start; }
-  .doctors-flex__images { flex: 1 1 20rem; }
-  .doctors-flex__image { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-md); }
-  .doctors-flex__content { flex: 2 1 24rem; }
-  .doctors-flex__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--font-size-sm); color: var(--main); margin: 0 0 var(--space-2xs); }
-  .doctors-flex__heading { margin: 0 0 var(--space-xs); }
-  .doctors-flex__position { margin: 0 0 var(--space-md); color: var(--text-muted); font-weight: 600; }
-</style>

@@ -1,21 +1,22 @@
 ---
-// Gets a PageHeaderBanner like every other page (2026-09-08) — not just for
-// consistency, the sitewide header relies on a dark hero/banner behind it
-// to render its default transparent+white-text state legibly; a page with
-// no banner would show transparent-white nav text over a plain white body.
+// 404 — replica of the live bergenvet.com Webflow 404 utility page. Live it is
+// a bare page (no header, footer or callbar): logo, "404", message, Back To
+// Home button and the dog graphic, styled by the ._404 classes. Rendered with BaseLayout's `bare` mode (no chrome), noindex; UserWay on.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+import { getSiteInfo } from "../lib/data/site";
+
+const site = await getSiteInfo();
 ---
 
-<BaseLayout title="Page Not Found" noindex>
-  <PageHeaderBanner heading="404" />
-  <div class="not-found">
-    <p>Sorry, we couldn't find that page.</p>
-    <a href="/">Back to Home</a>
+<BaseLayout title="Not Found" titleTemplate="full" description={`Page not found — ${site.practiceName}.`} noindex bare breadcrumb={false}>
+
+  <div class="_404">
+    <div class="_404-logo"><img src={site.logoColor || "/images/bergenvet-logo.webp"} alt={site.practiceName} class="logo" /></div>
+    <div class="container text-center w-container">
+      <h1 class="_404-heading">404</h1>
+      <div class="mt-1">Oops! The page your are looking for doesn't exist.</div>
+      <div class="cti-wrapper"><a href="/" class="button button-white w-button">Back To Home</a></div>
+    </div>
+    <div class="_404-graphic"><img src="/images/site/404/gallery-dog.png" alt="Dog lying down" width="594" height="267" /></div>
   </div>
 </BaseLayout>
-
-<style>
-  .not-found { max-width: 32rem; margin-inline: auto; padding: var(--space-2xl) var(--space-md); text-align: center; }
-  .not-found a { color: var(--main); font-weight: 600; }
-</style>

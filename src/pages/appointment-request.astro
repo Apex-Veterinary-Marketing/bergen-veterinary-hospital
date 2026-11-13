@@ -1,22 +1,118 @@
 ---
+// /appointment-request — replica of the live bergenvet.com Appointment
+// Request page (Webflow V2.5). The Webflow-native form cannot post off
+// Webflow, so it carries data-mailto-form (WebflowInteractions.astro emails
+// the fields to the practice). Label `for` attributes point at their real
+// inputs (live has for="email"/"phone-2" on the phone and date labels).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
-import Section from "../components/Section.astro";
-import BeforeYourVisit from "../components/BeforeYourVisit.astro";
-import { visitTips } from "../data/visit-tips";
+import WfPageHeader from "../components/WfPageHeader.astro";
 ---
 
-<BaseLayout title="Request an Appointment" description="Book an appointment for your pet.">
-  <PageHeaderBanner heading="Request an Appointment" />
-  <Section tone="soft">
-    <BeforeYourVisit tips={visitTips} />
-  </Section>
-  <div class="page-section">
-    <GravityFormEmbed formId="appointment-request" context="appointment" heading="Appointment Request" />
+<BaseLayout
+  title="Make An Appointment I Bergen Veterinary Hospital in Teaneck, NJ"
+  titleTemplate="full"
+  description="We Provide Exceptional Veterinary Care Services in Teaneck, NJ. Call or Visit Us Today An Make Your Appointment!"
+>
+  <WfPageHeader title="Appointment Request">
+    <div class="page-tagline appointment-request">
+      To request an appointment online, complete the form below. A team member will schedule your appointment by phone within two business days. Your appointment request is not scheduled until
+      we have confirmed and verified it with you by phone.
+    </div>
+  </WfPageHeader>
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="grid-3 grid-1-medium">
+        <div class="appointment-sidebar">
+          <img src="/images/site/appointment-request/appointment-cat.jpeg" width="300" height="348" alt="Cat sitting and looking at the camera" class="appointment-sidebar-image" loading="lazy" />
+        </div>
+        <div class="w-node-ae8da7a8-bc66-cdeb-b905-9e9bac68fd0a-59e177ea">
+          <div class="w-form w-node-_6afc86f2-f268-d374-36c5-4fabbe277527-59e177ea">
+            <form id="wf-form-Appointment-Request" name="wf-form-Appointment-Request" data-name="Appointment Request" class="form-grid-appointment" data-mailto-form data-subject="Appointment Request">
+              <div class="field-group w-node-_36f3f95b-38dd-c7ea-9f95-3a164a339a8f-59e177ea">
+                <label for="name" class="field-label">Name<span class="field-label-required">*</span></label><input class="field-input w-input" maxlength="256" name="name" data-name="Name" placeholder="" type="text" id="name" required="" />
+              </div>
+              <div class="field-group w-node-_52036c58-930e-4f10-afa5-3a279066cf56-59e177ea">
+                <label for="phone" class="field-label">Phone<span class="field-label-required">*</span></label>
+                <div class="field-subgroup-3">
+                  <select id="Phone-Class" name="Phone-Class" data-name="Phone Class" class="field-select w-select" aria-label="Phone type">
+                    <option value="Cell">Cell</option>
+                    <option value="Home">Home</option></select
+                  ><input class="field-input w-input" maxlength="256" name="Phone" data-name="Phone" placeholder="" type="tel" id="phone" required="" />
+                </div>
+              </div>
+              <div class="field-group w-node-_207a996d-7bd8-3bf1-7410-b1355fca4153-59e177ea">
+                <label for="email" class="field-label">Email Address<span class="field-label-required">*</span></label><input class="field-input w-input" maxlength="256" name="Email" data-name="Email" placeholder="" type="email" id="email" required="" />
+              </div>
+              <div class="field-group w-node-_2b914cbc-aa87-c3fd-c566-b12a4138135a-59e177ea">
+                <label for="How-Did-You-Hear-About-Us" class="field-label">How Did You Hear <span class="form-break-span flex">About Us?</span><span class="field-label-required">*</span></label><select id="How-Did-You-Hear-About-Us" name="How-Did-You-Hear-About-Us" data-name="How-Did-You-Hear-About-Us" required="" class="field-select w-select">
+                  <option value="Select One">Select One</option>
+                  <option value="Google">Google</option>
+                  <option value="Family / Friend">Family / Friend</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Sign / Drive by">Sign / Drive by</option>
+                </select>
+              </div>
+              <div class="field-group w-node-ac0dcd11-1fce-983c-5f46-978373aa1e25-59e177ea">
+                <label for="Current-Patient" class="field-label">Are You A <span class="form-break-span">Current Patient?</span></label><select id="Current-Patient" name="Current-Patient" data-name="Current Patient" class="field-select w-select">
+                  <option value="Select One">Select One</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div class="field-group w-node-a0cadde5-df0c-4a75-e237-332cf2879793-59e177ea">
+                <label for="Reason-For-Visit" class="field-label"><span class="form-break-span">Reason</span> For Visit<span class="field-label-required">*</span></label><select id="Reason-For-Visit" name="Reason-For-Visit" data-name="Reason-For-Visit" class="field-select w-select">
+                  <option value="Select One">Select One</option>
+                  <option value="Wellness Program">Wellness Program</option>
+                  <option value="Office Visit (Sick)">Office Visit (Sick)</option>
+                  <option value="Technician - Vaccine Booster Only">Technician - Vaccine Booster Only</option>
+                </select>
+              </div>
+              <div class="form-divider w-node-_6cde4cab-f6e4-ab2f-ede0-591933a3131a-59e177ea"></div>
+              <div class="form-subheading w-node-_1f2a0838-e871-e8cc-29a6-61545af7997e-59e177ea">First Choice</div>
+              <div class="field-group w-node-_63fc11b7-27cd-12b9-c033-fe39e1b372f0-59e177ea">
+                <div class="field-subgroup-3-inverted">
+                  <div class="w-node-_951317d4-bcda-f352-9930-ec2dd40d0869-59e177ea">
+                    <label for="date-first-choice" class="field-label">Date of Appointment</label>
+                    <div class="w-embed"><input class="field-input" required="" type="date" id="date-first-choice" name="date-first-choice" /></div>
+                  </div>
+                  <div class="w-node-_2482f154-3587-3457-91e0-d7d2446c38b4-59e177ea">
+                    <label for="Date-Time-First-Choice" class="field-label">Time of Appointment</label><select id="Date-Time-First-Choice" name="Date-Time-First-Choice" data-name="Date Time First Choice" class="field-select w-select">
+                      <option value="AM">AM</option>
+                      <option value="PM">PM</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-subheading w-node-_528e69f6-c0aa-b815-0e93-b9d106f86377-59e177ea">Second Choice</div>
+              <div class="field-group w-node-_886ce922-b44b-2c5d-3ee2-26bf25b51798-59e177ea">
+                <div class="field-subgroup-3-inverted">
+                  <div class="w-node-_886ce922-b44b-2c5d-3ee2-26bf25b5179a-59e177ea">
+                    <label for="date-second-choice" class="field-label">Date of Appointment</label>
+                    <div class="w-embed"><input class="field-input" required="" type="date" id="date-second-choice" name="date-second-choice" /></div>
+                  </div>
+                  <div class="w-node-_886ce922-b44b-2c5d-3ee2-26bf25b5179e-59e177ea">
+                    <label for="Date-Time-Second-Choice" class="field-label">Time of Appointment</label><select id="Date-Time-Second-Choice" name="Date-Time-Second-Choice" data-name="Date Time Second Choice" class="field-select w-select">
+                      <option value="AM">AM</option>
+                      <option value="PM">PM</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <input type="submit" data-wait="Please wait..." class="button w-button w-node-_6afc86f2-f268-d374-36c5-4fabbe27752f-59e177ea" value="Submit The Form" />
+            </form>
+            <div class="success-message w-form-done"><div>Thank you! Your submission has been received!</div></div>
+            <div class="w-form-fail"><div>Oops! Something went wrong while submitting the form.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="general-section">
+    <div class="container w-container">
+      <h2 class="display-2 text-center">Patient Forms</h2>
+      <div class="grid-4 patient-form-grid">
+        <a href="/new-patient-form" class="button button-medium patient-form-button w-button w-node-_263eb6cf-e2da-6797-d558-ad0b24804031-2480402b">New Patient Form</a><a href="/consent-form" class="button button-medium patient-form-button w-button"> Consent Form</a><a href="/anesthesia-surgery-consent-form" class="button button-medium patient-form-button hide w-button">Anesthesia &amp; Surgery Consent Form</a><a href="/consent-for-antibiotic-use-without-proper-diagnostic-testing-form" class="button button-medium patient-form-button hide w-button">Consent for Antibiotic Use Without Proper Diagnostic Testing Form</a><a href="/consent-against-medical-advice-form" class="button button-medium patient-form-button hide w-button">Consent Against Medical Advice Form</a><a href="/heartworm-test-waiver" class="button button-medium patient-form-button hide w-button">Heartworm Test Waiver</a><a href="/telemedicine-consent-form" class="button button-medium patient-form-button hide w-button">Telemedicine Consent Form</a><a href="/records-release-form" class="button button-medium patient-form-button w-button">Records Release Form</a>
+      </div>
+    </div>
   </div>
 </BaseLayout>
-
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-</style>

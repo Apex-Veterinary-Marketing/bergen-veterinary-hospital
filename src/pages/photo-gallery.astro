@@ -1,19 +1,39 @@
 ---
-// Placeholder — no dedicated gallery/images collection exists in
-// Skeleton's content model yet (out of scope per Skeleton-Build-Spec.md
-// §13). Real client photos get added per-build.
+// Photo Gallery — exact replica of the live bergenvet.com /photo-gallery
+// (Webflow, template V2.5): page header → 7-photo lightbox grid (one
+// "Office Gallery" lightbox group, as live) → closing dog illustration.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import bannerGeneric from "../assets/banner-generic.png";
+import WfPageHeader from "../components/WfPageHeader.astro";
+
+const photos = [
+  { node: "w-node-_5b62e24e-649a-9343-466f-6cc1fd3473ee-59e177fc", src: "/images/site/photo-gallery/clinic-1.jpg" },
+  { node: "w-node-e1960761-e4b0-42a9-3c85-07e013467308-59e177fc", src: "/images/site/photo-gallery/clinic-2.jpg" },
+  { node: "w-node-_495eacd5-4e52-580a-3ae3-a6e9096ce267-59e177fc", src: "/images/site/photo-gallery/clinic-3.jpg" },
+  { node: "w-node-_79e24e4c-3d58-b9aa-ca8c-1c57f63a11c7-59e177fc", src: "/images/site/photo-gallery/clinic-4.jpg" },
+  { node: "w-node-c72026bb-2581-ef07-eb05-c2bf99495a60-59e177fc", src: "/images/site/photo-gallery/clinic-5.jpg" },
+  { node: "w-node-e633f77d-b386-b6c8-247a-423fe00a939b-59e177fc", src: "/images/site/photo-gallery/clinic-6.jpg" },
+  { node: "w-node-_8e732f27-b391-367b-29df-c0e9445a8779-59e177fc", src: "/images/site/photo-gallery/clinic-7.jpg" },
+];
 ---
 
-<BaseLayout title="Photo Gallery" description="A look inside our practice.">
-  <PageHeaderBanner heading="Photo Gallery" image={bannerGeneric} />
-  <div class="page-section">
-    <p>Gallery images go here — replace with real client photos per build.</p>
-  </div>
-</BaseLayout>
+<BaseLayout
+  title="Clinic Photos Of Our Veterinary Clinic In Teaneck, NJ"
+  titleTemplate="full"
+  description="Check Out Our Veterinary Hospital In Teaneck, NJ. Immerse yourself in the inviting ambiance of our physical space dedicated to providing top-notch care for your pets. Call or visit us today!"
+>
+  <WfPageHeader title="Clinic Photos" />
 
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-</style>
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="grid-4 photo-gallery-grid">
+        {photos.map((p, i) => (
+          <a href={p.src} class:list={["office-gallery-lightbox photo-gallery w-inline-block w-lightbox", p.node]} data-lightbox="office-gallery">
+            <img src={p.src} width="242" height="181" alt={`Bergen Veterinary Hospital clinic photo ${i + 1}`} class="office-gallery-thumbnail" loading="lazy" />
+            <div class="office-gallery-lightbox-overlay"><div>+</div></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="closing-section-gallery"><img src="/images/site/photo-gallery/gallery-dog.png" alt="" loading="lazy" /></div>
+</BaseLayout>

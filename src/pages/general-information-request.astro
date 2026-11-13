@@ -1,29 +1,106 @@
 ---
-// Includes an id="hours" anchor section so links like
-// /general-information-request/#hours behave the same way the real V2
-// export's /general-information-request/#GIR-Hours callbar link did.
-// See Skeleton-Build-Spec.md §5/§6.
+// /general-information-request — replica of the live bergenvet.com page
+// (Webflow V2.5): practice contact sidebar (CMS-driven on live, site.ts here)
+// + Webflow-native form (emailed via data-mailto-form), then the map.
+// Keeps id="GIR-Hours" — the footer callbar links to
+// /general-information-request#GIR-Hours.
+// The live sidebar also has a hidden (.hide-completly) fax link; there is
+// no fax field in site.ts, so it is left out (it never shows).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
 import { getSiteInfo } from "../lib/data/site";
+import { getAllSocialLinks } from "../lib/data/socialLinks";
+import { SOCIAL_GLYPHS, SOCIAL_LABELS } from "../lib/icons/social";
+import { phoneHref } from "../lib/utils/phone";
 
 const site = await getSiteInfo();
+const tel = phoneHref(site);
+const socials = await getAllSocialLinks();
+const girSocials = (["instagram", "facebook", "google"] as const)
+  .map((k) => socials.find((s) => s.data.icon === k))
+  .filter((s) => !!s);
 ---
 
-<BaseLayout title="General Information Request" description="General information and contact request.">
-  <PageHeaderBanner heading="General Information" />
-  <div class="page-section">
-    {site.hours && (
-      <div id="hours" class="page-section__hours">
-        <h2>Hours</h2>
-        <div set:html={site.hours} />
+<BaseLayout
+  title="Have General Questions For Our Staff?"
+  titleTemplate="full"
+  description="Do You Have General Questions About Your Pet's Health? We Provide Exceptional Veterinary Care Services in Teaneck, NJ And Can Answer Any Question."
+>
+  <WfPageHeader title="General Information Request" />
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="general-request">
+        <div class="w-node-c6b5b10a-e59b-21fe-db62-0f3f619ca4ed-59e177f8">
+          <div class="div-block-9 w-node-ff3607b7-8ed1-bd75-53cf-9fc2683905dd-683905dd">
+            <div class="w-dyn-list">
+              <div role="list" class="w-dyn-items">
+                <div role="listitem" class="w-dyn-item"><h2 class="display-3">{site.practiceName}</h2></div>
+              </div>
+            </div>
+            <div id="GIR-Hours" class="mt-2 general-information-request w-dyn-list">
+              <div role="list" class="w-dyn-items">
+                <div role="listitem" class="grid-1 w-dyn-item">
+                  {tel && site.phoneNumber && (
+                    <a href={tel} class="contact-link-block w-inline-block"><div><strong>Phone:</strong></div><div>{site.phoneNumber}</div></a>
+                  )}
+                  {site.address && (
+                    <a rel="nofollow noopener" href={site.addressLink} target="_blank" class="link-text w-inline-block"><div><strong>Location:</strong></div><div>{site.address}</div>{site.addressLine2 && <div>{site.addressLine2}</div>}</a>
+                  )}
+                  {site.hours && (
+                    <div class="link-text">
+                      <div><strong>Hours:</strong></div>
+                      <div class="text-block-contact-sidebar w-richtext" set:html={site.hours} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div class="gir-icon-collection w-dyn-list">
+              <div role="list" class="collection-list w-dyn-items">
+                {girSocials.map((s) => (
+                  <div role="listitem" class="w-dyn-item">
+                    <a rel="me nofollow noopener" href={s!.data.link} target="_blank" class="social-icon-link-2 w-inline-block" aria-label={SOCIAL_LABELS[s!.data.icon]}><div class="social-icon ci-font gir-icon" aria-hidden="true">{SOCIAL_GLYPHS[s!.data.icon]}</div></a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="w-node-ae8da7a8-bc66-cdeb-b905-9e9bac68fd0a-59e177f8">
+          <div class="w-form w-node-_6afc86f2-f268-d374-36c5-4fabbe277527-59e177f8">
+            <form id="wf-form-General-Information-Request" name="wf-form-General-Information-Request" data-name="General Information Request" class="form-grid" data-mailto-form data-subject="General Information Request">
+              <div class="field-group w-node-_36f3f95b-38dd-c7ea-9f95-3a164a339a8f-59e177f8">
+                <label for="name" class="field-label">Name<span class="field-label-required">*</span></label><input class="field-input w-input" maxlength="256" name="name" data-name="Name" placeholder="" type="text" id="name" required="" />
+              </div>
+              <div class="field-group w-node-_52036c58-930e-4f10-afa5-3a279066cf56-59e177f8">
+                <label for="email" class="field-label">Email Address<span class="field-label-required">*</span></label><input class="field-input w-input" maxlength="256" name="email" data-name="Email" placeholder="" type="email" id="email" required="" />
+              </div>
+              <div class="field-group w-node-_2b914cbc-aa87-c3fd-c566-b12a4138135a-59e177f8">
+                <label for="Subject" class="field-label">Subject</label><input class="field-input w-input" maxlength="256" name="Subject" data-name="Subject" placeholder="" type="text" id="Subject" />
+              </div>
+              <div class="field-group w-node-c7f641ac-e49c-b0ed-efb7-a94187be864e-59e177f8">
+                <label for="Message" class="field-label">Your Message<span class="field-label-required"></span></label><textarea placeholder="" maxlength="5000" id="Message" name="Message" data-name="field" class="field-input w-input"></textarea>
+              </div>
+              <input type="submit" data-wait="Please wait..." class="button w-button" value="Send" />
+            </form>
+            <div class="success-message w-form-done"><div>Thank you! Your submission has been received!</div></div>
+            <div class="w-form-fail"><div>Oops! Something went wrong while submitting the form.</div></div>
+          </div>
+        </div>
       </div>
-    )}
-    <GravityFormEmbed formId="general-information-request" context="general-info" heading="Request Information" />
+      {site.mapEmbedLink && (
+        <div class="general-request map-wrapper">
+          <div class="location-info-map-collection-list-wrapper w-dyn-list">
+            <div role="list" class="location-info-map-collection-list w-dyn-items">
+              <div role="listitem" class="location-info-map-collection-item-2 w-dyn-item">
+                <div class="location-map-embed-2 w-embed w-iframe">
+                  <iframe src={site.mapEmbedLink} width="100%" height="100%" style="border: 0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title={`Map of ${site.practiceName}`}></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   </div>
 </BaseLayout>
-
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); display: flex; flex-direction: column; gap: var(--space-xl); }
-</style>

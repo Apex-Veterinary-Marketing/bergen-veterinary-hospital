@@ -13,6 +13,7 @@ const doctors = defineCollection({
       secondaryImage: image().optional(),
       showOnHome: z.boolean().default(false),
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // display order (Meet the Team); the live Webflow list order
     }),
 });
 
@@ -81,6 +82,8 @@ const services = defineCollection({
         )
         .default([]),
       manualSchema: z.string().optional(),
+      // Display order (Webflow API order of the source CMS items); lower first.
+      order: z.number().optional(),
     }),
 });
 
@@ -142,4 +145,31 @@ const socialLinks = defineCollection({
   }),
 });
 
-export const collections = { doctors, staff, serviceCategories, blogCategories, services, blog, socialLinks, testimonials };
+// Advanced Surgical Procedures — Webflow collection "Advanced Surgery Procedures"
+// (client-docs/webflow-export/advsurg.json). Live template: /advanced-surgical-procedures/<slug>.
+// The live template renders only the name + content blocks' text over the site's
+// default cover; images/icon/meta fields are kept for parity with the CMS.
+const advancedSurgicalProcedures = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx,json}", base: "./src/content/advanced-surgical-procedures" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      procedureType: z.string().optional(), // Webflow option field: "orthopedic" | "soft-tissue"
+      contentBlocks: z
+        .array(
+          z.object({
+            body: z.string(), // Webflow content-block-N (rich text)
+            image: image().optional(), // Webflow content-image-N
+          })
+        )
+        .default([]),
+      serviceIcon: image().optional(),
+      pageHeaderImage: image().optional(),
+      metaTitle: z.string().optional(),
+      metaDescription: z.string().optional(),
+      listNote: z.string().optional(),
+      order: z.number().optional(), // Webflow export order
+    }),
+});
+
+export const collections = { doctors, staff, serviceCategories, blogCategories, services, blog, socialLinks, testimonials, advancedSurgicalProcedures };

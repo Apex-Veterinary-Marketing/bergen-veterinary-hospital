@@ -1,169 +1,227 @@
 ---
-// Generalized from the real V2 Webflow export's footer.html: accordion
-// columns (native <details>/<summary>, zero JS) that collapse only on
-// mobile.
-//
-// Restructured 2026-09-17 back toward the real export's actual 5-column
-// layout (About us / Services / Dental Care / Surgery / Resources) —
-// previously Skeleton had generalized Dental/Surgery away into one
-// dynamic "Services" column (see git history); direct instruction to
-// restore the dedicated per-category columns. Dental/Surgery are matched
-// by category id ("dental"/"surgery" — Skeleton's own example category
-// slugs, the same ones services-categories/[slug].astro already routes
-// on) rather than hardcoded names, and each column disappears gracefully
-// if a client doesn't have that category (getServiceCategoryBySlug
-// returns undefined) — same "only render what's configured" pattern as
-// ReputationWidget's review links. "Services" (general) lists every
-// service NOT in Dental or Surgery, so a client's Wellness Care (or any
-// future third category) still surfaces somewhere.
-//
-// About Us column also absorbed what used to be its own "Follow Us"
-// column — logo, ~160-char footerAbout blurb, the existing About Us
-// links, then the social icons — direct instruction, freeing up the
-// column slot the Dental/Surgery split needed.
+// Sitewide footer — exact replica of the live Webflow footer (bergenvet.com,
+// template V2.5 "Footer" component): desktop link columns, the mobile
+// accordion version of the same columns, the copyright/signature line, the
+// mobile callbar, and the floating Google-reviews pill. Class names are the
+// Webflow ones 1:1; styles live in src/styles/site.css. Lists come from the
+// services / social-links collections, ordered like the live site.
 import { getSiteInfo } from "../lib/data/site";
-import { getServiceCategoryBySlug } from "../lib/data/serviceCategories";
-import { getAllServices, getServicesByCategory } from "../lib/data/services";
+import { getServicesByCategory } from "../lib/data/services";
 import { getAllSocialLinks } from "../lib/data/socialLinks";
-import { SOCIAL_ICON_CLASSES, SOCIAL_LABELS } from "../lib/icons/social";
-import { BLOG_BASE } from "../lib/data/blog";
-import ReviewsBand from "./ReviewsBand.astro";
+import { SOCIAL_GLYPHS, PAW_GLYPH } from "../lib/icons/social";
+import { phoneHref } from "../lib/utils/phone";
+import ReviewPopup from "./ReviewPopup.astro";
 
 const site = await getSiteInfo();
-const socialLinks = await getAllSocialLinks();
-const year = new Date().getFullYear();
+const byOrder = (a: any, b: any) => (a.data.order ?? 999) - (b.data.order ?? 999);
+const label = (s: any) => s.data.customName || s.data.name;
+const [dental, surgery, general] = await Promise.all(
+  ["dental-care", "surgery", "general"].map(async (c) => (await getServicesByCategory(c)).sort(byOrder))
+);
+const socials = await getAllSocialLinks();
+const footerSocials = ["instagram", "facebook", "google"]
+  .map((k) => socials.find((s) => s.data.icon === k))
+  .filter((s) => !!s);
+const tel = phoneHref(site);
+const contactHref = "mailto:info@bergenvet.com?subject=General%20Information%20Request";
 
-const DEDICATED_CATEGORY_IDS = ["dental", "surgery"];
-const [dentalCategory, surgeryCategory] = await Promise.all(
-  DEDICATED_CATEGORY_IDS.map((id) => getServiceCategoryBySlug(id))
-);
-const [dentalServices, surgeryServices, allServices] = await Promise.all([
-  dentalCategory ? getServicesByCategory("dental") : Promise.resolve([]),
-  surgeryCategory ? getServicesByCategory("surgery") : Promise.resolve([]),
-  getAllServices(),
-]);
-const generalServices = allServices.filter(
-  (service) => !service.data.serviceCategory.some((ref) => DEDICATED_CATEGORY_IDS.includes(ref.id))
-);
+const aboutLinks = [
+  { href: "/meet-the-team", text: "Meet the Team" },
+  { href: "#", text: "How'd we do?", reputation: true },
+  { href: "/photo-gallery", text: "Photo Gallery" },
+];
+const resourceLinks = [
+  { href: "/blog", text: "Our Blog" },
+  { href: "/day-in-the-life", text: "Day in the Life" },
+  { href: "/pet-care-tutorials", text: "Pet Care Tutorials" },
+  { href: "/payment-options", text: "Payment Options" },
+  { href: "/online-forms", text: "Online Forms" },
+  { href: "https://admin.snoutplans.com/enroll/bergen-vh", text: "Wellness Plans", external: true },
+  { href: "/emergencies", text: "Emergencies" },
+  { href: "/faq", text: "FAQs" },
+];
+const serviceColumns = [
+  { heading: "Services", items: general },
+  { heading: "Dental Care", items: dental },
+  { heading: "Surgery", items: surgery },
+];
+// Webflow grid-placement classes for the desktop columns, in order.
+const deskNodes = ["ad", "b1", "bd", "c9", "d6", "da"].map((n) => `w-node-_4f825459-2a76-0d38-e9be-4262eff808${n}-eff808aa`);
 ---
 
-<footer class="footer">
-  {/* Fixed-position floating pill (desktop only) — not in-flow footer content, see ReviewsBand.astro. */}
-  <ReviewsBand />
-
-  <div class="footer__grid">
-    <details class="footer__column footer__column--about" open>
-      <summary class="footer__column-title">About Us</summary>
-      <div class="footer__about">
-        {site.logoWhite || site.logoColor ? (
-          <img class="footer__logo" src={site.logoWhite || site.logoColor} alt={site.practiceName} />
-        ) : (
-          <span class="footer__logo-text">{site.practiceName}</span>
-        )}
-        {site.footerAbout && <p class="footer__about-text">{site.footerAbout}</p>}
-        <ul class="footer__link-list">
-          <li><a href="/meet-the-team">Meet the Team</a></li>
-          <li><button type="button" class="footer__link-button" data-modal-target="reputation-widget">How'd We Do?</button></li>
-          <li><a href="/photo-gallery">Photo Gallery</a></li>
-        </ul>
-        <div class="footer__social-icons">
-          {socialLinks.map((social) => (
-            <a
-              class="footer__social-icon"
-              href={social.data.link}
-              aria-label={SOCIAL_LABELS[social.data.icon]}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <i class={SOCIAL_ICON_CLASSES[social.data.icon]} aria-hidden="true"></i>
-            </a>
-          ))}
+<div class="footer">
+  <div>
+    <div class="container-2 container-footer w-container">
+      <div class="footer-grid-desktop">
+        <div class:list={["footer-box-2", deskNodes[0]]}>
+          <div class="footer-heading-2">About Us</div>
+          <div class="footer-links-wrapper">
+            {aboutLinks.map((l) => (
+              <a href={l.href} class:list={["footer-link-2", l.reputation && "rm-trigger"]}>{l.text}</a>
+            ))}
+          </div>
+        </div>
+        {serviceColumns.map((col, i) => (
+          <div class:list={["footer-box-2", deskNodes[i + 1]]}>
+            <div class="footer-heading-2">{col.heading}</div>
+            <div class="w-dyn-list">
+              <div class="footer-links-wrapper w-dyn-items">
+                {col.items.map((s) => (
+                  <div class="w-dyn-item"><a href={`/services/${s.id}`} class="footer-link-2 w-inline-block"><div>{label(s)}</div></a></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div class:list={["footer-box-2", deskNodes[4]]}>
+          <div class="footer-heading-2">Resources</div>
+          <div class="footer-links-wrapper">
+            {resourceLinks.map((l) => (
+              <a href={l.href} class="footer-link-2" target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined}>{l.text}</a>
+            ))}
+          </div>
+        </div>
+        <div class:list={["footer-box-2", deskNodes[5]]}>
+          <div class="footer-social-wrapper-2">
+            <div class="w-dyn-list"><div class="social-collection-list social-collection-list-footer w-dyn-items">
+              {footerSocials.map((s) => (
+                <div class="w-dyn-item"><a rel="me nofollow noopener" href={s!.data.link} target="_blank" class="social-icon-link-3 w-inline-block" aria-label={s!.id}><div class="social-icon ci-font footer-social-icon" aria-hidden="true">{SOCIAL_GLYPHS[s!.data.icon]}</div></a></div>
+              ))}
+            </div></div>
+          </div>
         </div>
       </div>
-    </details>
 
-    <details class="footer__column" open>
-      <summary class="footer__column-title">Services</summary>
-      <ul class="footer__link-list">
-        {generalServices.map((service) => (
-          <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
+      <div class="footer-grid-mobile">
+        {[
+          { heading: "About Us", kind: "about" },
+          ...serviceColumns.map((c) => ({ heading: c.heading, kind: "services", items: c.items })),
+          { heading: "Resources", kind: "resources" },
+        ].map((col, i, all) => (
+          <div class:list={["accordion-trigger footer-accordion", i === all.length - 1 && "bottom-accordion"]} data-accordion>
+            <div class="accordion-header-footer" role="button" tabindex="0" aria-expanded="false">
+              <div class="mobile-footer-heading-2">{col.heading}</div>
+              <div class="accordion-icon w-icon-dropdown-toggle"></div>
+            </div>
+            <div class="accordion-content-footer">
+              <div class="footer-links-wrapper">
+                {col.kind === "about" && aboutLinks.map((l) => (
+                  <a href={l.href} class:list={["footer-link-2", l.reputation && "rm-trigger"]}>{l.text}</a>
+                ))}
+                {col.kind === "services" && (col as any).items.map((s: any) => (
+                  <div class="w-dyn-item"><a href={`/services/${s.id}`} class="footer-link-2 w-inline-block"><div>{label(s)}</div></a></div>
+                ))}
+                {col.kind === "resources" && resourceLinks.map((l) => (
+                  <a href={l.href} class="footer-link-2" target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined}>{l.text}</a>
+                ))}
+              </div>
+            </div>
+          </div>
         ))}
-        <li><a href="/services"><strong>All Services</strong></a></li>
-      </ul>
-    </details>
+        <div class="footer-box-2 w-node-_4f825459-2a76-0d38-e9be-4262eff80920-eff808aa">
+          <div class="footer-social-wrapper-2">
+            <div class="w-dyn-list"><div class="social-collection-list social-collection-list-footer w-dyn-items">
+              {footerSocials.map((s) => (
+                <div class="w-dyn-item"><a rel="me nofollow noopener" href={s!.data.link} target="_blank" class="social-icon-link-4 w-inline-block" aria-label={s!.id}><div class="social-icon ci-font footer-social-icon" aria-hidden="true">{SOCIAL_GLYPHS[s!.data.icon]}</div></a></div>
+              ))}
+            </div></div>
+          </div>
+        </div>
+      </div>
 
-    {dentalCategory && (
-      <details class="footer__column" open>
-        <summary class="footer__column-title">{dentalCategory.data.name}</summary>
-        <ul class="footer__link-list">
-          {dentalServices.map((service) => (
-            <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-          ))}
-        </ul>
-      </details>
+      <div class="footer-bottom-2">
+        <div class="footer_practice">
+          <div>©</div>
+          <div>{site.practiceName}</div>
+        </div>
+        <div class="footer-signature-wrapper-2">
+          Made with love <span class="footer-signature ci-font" aria-hidden="true">{PAW_GLYPH}</span> <a href="http://veterinarymarketing.com/" target="_blank" rel="noopener" class="link-marketing-site-2">Veterinary Marketing</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="callbar grid-5colum">
+      <a href="/general-information-request#GIR-Hours" class="callbar-link grid-width w-inline-block">
+        <div class="callbar-link-box">
+          <img src="/images/site/calendar2.svg" alt="Office Location &amp; Hours" class="callbar-icon-image" />
+          <p class="callbar-text">Office Hours</p>
+        </div>
+      </a>
+      <a href="/meet-the-team" class="callbar-link grid-width w-inline-block">
+        <div class="callbar-link-box">
+          <img src="/images/site/about.svg" alt="About Us" class="callbar-icon-image" />
+          <p class="callbar-text">Our<br />Team</p>
+        </div>
+      </a>
+      <div class="callbar-link grid-width"><a href={tel} class="callbar-phone" aria-label={`Call ${site.phoneNumber}`}></a></div>
+      <a href={contactHref} class="callbar-link grid-width w-inline-block">
+        <div class="callbar-link-box open-modal-contact">
+          <img src="/images/site/map-pin.svg" alt="Contact Us" class="callbar-icon-image" />
+          <p class="callbar-text">Contact<br />Us</p>
+        </div>
+      </a>
+    </div>
+
+    <ReviewPopup />
+
+    {site.googleWidgetId && (
+      <div class="google-reviews-widget-wrapper">
+        <a href={site.googleReviewsLink} target="_blank" rel="noopener" class="google-reviews-widget-3 w-inline-block" data-google-widget-id={site.googleWidgetId}>
+          <img alt="" src="/images/site/google-icon.png" class="grw-google" />
+          <div class="w-embed w-script"><div id="reviews-container"></div></div>
+          <div class="review-box-rating">4.8 ★★★★★</div>
+          <div class="grw-text">Our Reviews</div>
+        </a>
+      </div>
     )}
-
-    {surgeryCategory && (
-      <details class="footer__column" open>
-        <summary class="footer__column-title">{surgeryCategory.data.name}</summary>
-        <ul class="footer__link-list">
-          {surgeryServices.map((service) => (
-            <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-          ))}
-        </ul>
-      </details>
-    )}
-
-    <details class="footer__column" open>
-      <summary class="footer__column-title">Resources</summary>
-      <ul class="footer__link-list">
-        <li><a href="/faq">FAQs</a></li>
-        <li><a href="/online-forms">Online Forms</a></li>
-        <li><a href={BLOG_BASE}>Our Blog</a></li>
-        <li><a href="/privacy-policy">Privacy Policy</a></li>
-        <li><a href="/terms-of-use">Terms of Use</a></li>
-      </ul>
-    </details>
   </div>
+</div>
 
-  <div class="footer__bottom">
-    <p class="footer__copyright">&copy; {year} {site.practiceName}. All rights reserved.</p>
-    <a class="footer__signature" href="https://veterinarymarketing.com/" target="_blank" rel="noopener noreferrer">
-      Made with &hearts; by Veterinary Marketing
-    </a>
+<div id="scheduled-popup" class="scheduled-modal-wrapper" data-scheduled-popup>
+  <div class="modal">
+    <div class="modal-popup-content">
+      <img src="/images/site/howl-o-ween-costume-contest.png" alt="Bergen Veterinary Hospital Howl-O-Ween Pet Costume Contest: email your pet's costume photo to info@bergenvet.com. Staff vote Oct 28-30, winners announced early November on Facebook and Instagram." class="modal-popup-flyer" />
+    </div>
+    <div class="modal-popup-background-deco-2"></div>
+    <div class="modal-close-2" role="button" tabindex="0" aria-label="Close" data-scheduled-close>×</div>
   </div>
-</footer>
+</div>
 
-<style>
-  .footer { background: var(--footer-bg); color: var(--footer-text); padding-block-start: var(--space-xl); }
-  .footer__grid { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--space-md); display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-lg); }
-  .footer__column { border-block-end: 1px solid var(--footer-border); padding-block-end: var(--space-sm); }
-  .footer__column-title { font-weight: 600; font-size: var(--font-size-md); color: var(--footer-heading); cursor: default; padding-block: var(--space-xs); }
-  .footer__link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); margin-block-start: var(--space-sm); }
-  .footer__link-list a, .footer__link-button { color: inherit; text-decoration: none; background: none; border: 0; font: inherit; padding: 0; text-align: start; cursor: pointer; }
-  .footer__link-list a:hover, .footer__link-button:hover { text-decoration: underline; }
-
-  .footer__about { display: flex; flex-direction: column; gap: var(--space-sm); margin-block-start: var(--space-sm); }
-  .footer__logo { max-width: 9rem; max-height: 3rem; width: auto; height: auto; object-fit: contain; }
-  .footer__logo-text { font-weight: 700; font-size: 1.1rem; color: var(--footer-heading); }
-  .footer__about-text { margin: 0; font-size: var(--font-size-sm); opacity: 0.85; line-height: 1.5; }
-  .footer__about .footer__link-list { margin-block-start: 0; }
-
-  .footer__social-icons { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-  .footer__social-icon { color: inherit; display: inline-flex; font-size: 1.4rem; opacity: 0.85; }
-  .footer__social-icon:hover { opacity: 1; }
-
-  .footer__bottom { max-width: var(--container-max); margin-inline: auto; padding: var(--space-lg) var(--space-md); margin-block-start: var(--space-lg); border-block-start: 1px solid var(--footer-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); font-size: var(--font-size-sm); }
-  .footer__signature { color: inherit; opacity: 0.8; text-decoration: none; }
-
-  @media (min-width: 900px) {
-    .footer__column summary { pointer-events: none; }
-    .footer__column summary::marker,
-    .footer__column summary::-webkit-details-marker { display: none; content: ""; }
-  }
-
-  @media (max-width: 899px) {
-    .footer__grid { grid-template-columns: 1fr; }
-    .footer__column-title { cursor: pointer; }
-  }
+<style is:global>
+  /* Mobile footer accordions (live: Webflow IX2 click toggles display, no animation). */
+  .footer-accordion .accordion-content-footer { display: none; }
+  .footer-accordion.is-open .accordion-content-footer { display: block; }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-accordion]").forEach((acc) => {
+    const head = acc.querySelector<HTMLElement>(".accordion-header-footer")!;
+    const toggle = () => head.setAttribute("aria-expanded", String(acc.classList.toggle("is-open")));
+    head.addEventListener("click", toggle);
+    head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+
+  // Scheduled popup (live: "Popup Schedule JS" embed). Edit the window here;
+  // times are UTC. Outside the window the popup is removed from the page.
+  const SCHEDULE = { start: new Date("2026-10-15T04:00:00Z"), end: new Date("2026-11-01T03:59:00Z") };
+  const popup = document.querySelector<HTMLElement>("[data-scheduled-popup]");
+  if (popup) {
+    const now = new Date();
+    if (now >= SCHEDULE.start && now <= SCHEDULE.end) {
+      popup.style.display = "flex";
+      const hide = () => { popup.style.display = "none"; };
+      popup.querySelector("[data-scheduled-close]")?.addEventListener("click", hide);
+      popup.addEventListener("click", (e) => { if (e.target === popup) hide(); });
+    } else popup.remove();
+  }
+
+  // Google-reviews pill: same agency widget the live site loads.
+  const pill = document.querySelector<HTMLElement>("[data-google-widget-id]");
+  const box = document.getElementById("reviews-container");
+  if (pill && box) {
+    fetch(`https://vetmarketing.googlewidget.com/api/reviews/${pill.dataset.googleWidgetId}`)
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+      .then((html) => { box.innerHTML = html; })
+      .catch(() => {});
+  }
+</script>

@@ -32,7 +32,17 @@
  *      those two import paths to the new package's equivalent files, or
  *      drop the preload if the new choice doesn't need it
  */
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+/* Bergen Veterinary Hospital: Montserrat — the live Webflow site's only text face
+   (loaded there from Google Fonts). Weights = the ones its CSS uses. */
+@import "@fontsource/montserrat/300.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+/* Real italics (live loads them too): without these the browser fakes an oblique
+   that is narrower, which shifts italic text (<em>, rich-text emphasis). */
+@import "@fontsource/montserrat/300-italic.css";
+@import "@fontsource/montserrat/400-italic.css";
+@import "@fontsource/montserrat/500-italic.css";
+@import "@fontsource/montserrat/600-italic.css";
+@import "@fontsource/montserrat/700-italic.css";

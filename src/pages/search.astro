@@ -1,28 +1,155 @@
 ---
-// Minimal placeholder — a real client-side or server-backed search index
-// is future work (out of scope per Skeleton-Build-Spec.md §13); this page
-// exists so the /search route resolves per the routing map (§5).
+// /search — replica of the live bergenvet.com Webflow site-search page. Live
+// it is a bare utility page (no header, footer or callbar): a w-container with
+// an h1, a GET form (?query=) and the result list, rendered with BaseLayout's
+// `bare` mode (no chrome), noindex. UserWay stays on, as live.
+//
+// Webflow search is server-side; this site is static, so the index is built
+// here at build time (services, blog posts, doctors, staff, static pages) and
+// inlined as JSON. The client script matches every query word (AND) and
+// renders results in the live markup: .search-result-items > div > a (title),
+// div (www.host/path), p (snippet with <strong> matches).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+import { getSiteInfo } from "../lib/data/site";
+import { getAllServices } from "../lib/data/services";
+import { getAllPosts, postHref } from "../lib/data/blog";
+import { getAllDoctors } from "../lib/data/doctors";
+import { getAllStaff } from "../lib/data/staff";
+
+const site = await getSiteInfo();
+const host = new URL(site.url || "https://www.bergenvet.com").host;
+
+const plain = (s = "") =>
+  s
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[#*_>`|]+/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;|&rsquo;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&[a-z]+;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+type Entry = { t: string; u: string; x: string };
+const index: Entry[] = [];
+
+// Static pages (titles/descriptions as live).
+const staticPages: [string, string, string][] = [
+  ["/", "High-Quality Vet Hospital in Teaneck, NJ | Bergen Veterinary Hospital", `Did You Search For "Vet Near Me"? We've Got You Covered. Bergen Veterinary Hospital Has Quality Vet Care In Teaneck.`],
+  ["/meet-the-team", "Meet Our Doctor | Dr. Jennifer Suss", "We Are A Highly-rated, experienced, Team! Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment."],
+  ["/services", "Our Services I Bergen Veterinary Hospital", "Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment."],
+  ["/blog", "News | The Latest in Vet Care in Teaneck, NJ | Bergen Veterinary Hospital", "Stay Updated With The Latest News And Information In Veterinary Care In Teaneck, NJ."],
+  ["/contact-us", "Contact Us I Bergen Veterinary Hospital", "We provide exceptional veterinary care services in Teaneck, NJ Call or visit us today! General Information Request. Patient Forms."],
+  ["/appointment-request", "Make An Appointment I Bergen Veterinary Hospital in Teaneck, NJ", "To request an appointment online, complete the form below. A team member will schedule your appointment by phone within two business days."],
+  ["/general-information-request", "Have General Questions For Our Staff?", "Do You Have General Questions About Your Pet's Health? We Provide Exceptional Veterinary Care Services in Teaneck, NJ And Can Answer Any Question."],
+  ["/online-forms", "Our Online Forms | Bergen Veterinary Hospital", "New Patient Center. Patient Forms: New Patient Form, Consent Form, Records Release Form."],
+  ["/new-patient-form", "New Patient Form", "New Patient Center. New Patient Form."],
+  ["/consent-form", "Consent Form", "Consent Form."],
+  ["/records-release-form", "Records Release Form", "Records Release Form."],
+  ["/day-in-the-life", "A Day in the Life of a Vet & Vet Tech | Bergen Veterinary Hospital", "Go behind the scenes at Bergen Veterinary Hospital in Teaneck, NJ. See a day in the life of our veterinarians and vet techs as they care for your pets."],
+  ["/emergencies", "Emergency Vet Care in Teaneck, NJ | Bergen Veterinary Hospital", "Get urgent veterinary care in Teaneck, NJ at Bergen Veterinary Hospital. Our team is available during office hours and after hours to assess emergencies and provide expert treatment."],
+  ["/faq", "Veterinary FAQ | Common Pet Health Questions Answered | Bergen Veterinary Hospital", "Discover answers to common pet health questions on our veterinary FAQ page. Our experienced team provides expert insights and advice."],
+  ["/payment-options", "Payment Options", "We provide exceptional veterinary care services in Teaneck, NJ Call or visit us today!"],
+  ["/pet-care-tutorials", "Pet Care Tutorials | Bergen Veterinary Hospital in Teaneck, NJ", "Pet care tutorials from Bergen Veterinary Hospital in Teaneck, NJ are coming soon. Check back for easy, vet-approved tips for caring for your pet at home."],
+  ["/photo-gallery", "Clinic Photos Of Our Veterinary Clinic In Teaneck, NJ", "Check Out Our Veterinary Hospital In Teaneck, NJ. Immerse yourself in the inviting ambiance of our physical space dedicated to providing top-notch care for your pets."],
+];
+for (const [u, t, x] of staticPages) index.push({ u, t, x });
+
+for (const s of await getAllServices()) {
+  const blocks = s.data.contentBlocks.map((b) => b.body).join(" ");
+  const faqs = (s.data.faqs ?? []).map((f) => `${f.question} ${f.answer}`).join(" ");
+  index.push({ u: `/services/${s.id}`, t: s.data.metaTitle || s.data.customName || s.data.name, x: plain(`${s.data.customName || s.data.name}. ${blocks} ${faqs}`).slice(0, 4000) });
+}
+for (const p of await getAllPosts()) {
+  index.push({ u: postHref(p), t: p.data.titleTag || p.data.name, x: plain(`${p.data.name}. ${p.body ?? ""}`).slice(0, 4000) });
+}
+for (const d of await getAllDoctors()) {
+  index.push({ u: `/doctors/${d.id}`, t: d.data.name, x: plain(`${d.data.name}. ${d.data.bio ?? d.data.bioShort ?? ""}`).slice(0, 4000) });
+}
+for (const m of await getAllStaff()) {
+  index.push({ u: `/staff/${m.id}`, t: m.data.name, x: plain(`${m.data.name}. ${m.data.position ?? ""}. ${m.data.bio ?? ""}`).slice(0, 4000) });
+}
+
+const indexJson = JSON.stringify({ host, entries: index }).replace(/</g, "\\u003c");
 ---
 
-<BaseLayout title="Search">
-  <PageHeaderBanner heading="Search" />
-  <div class="page-section">
-    <form class="search-form" role="search">
-      <label for="search-input" class="sr-only">Search</label>
-      <input id="search-input" type="search" name="q" placeholder="Search the site&hellip;" />
-      <button type="submit">Search</button>
-    </form>
-    <p class="search-note">Search results aren't wired up yet — this is a placeholder page.</p>
-  </div>
-</BaseLayout>
+<BaseLayout title="Search Results" titleTemplate="full" description={`Search ${site.practiceName}.`} noindex bare breadcrumb={false}>
 
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .search-form { display: flex; gap: var(--space-sm); }
-  .search-form input { flex: 1; padding: var(--space-sm); border: 1px solid var(--light-grey); border-radius: var(--radius-sm); }
-  .search-form button { padding: var(--space-sm) var(--space-lg); background: var(--cta); color: var(--on-cta); border: 0; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
-  .search-form button:hover { background: var(--cta-hover); }
-  .search-note { color: var(--text-muted); font-size: var(--font-size-sm); margin-block-start: var(--space-md); }
-</style>
+  <div class="w-container">
+    <h1>Search results</h1>
+    <form action="/search" class="w-form" role="search">
+      <label for="search">Search</label><input class="w-input" maxlength="256" name="query" placeholder="Search…" type="search" id="search" required="" /><input type="submit" class="w-button" value="Search" />
+    </form>
+    <div id="search-results">
+      <div><div>No matching results.</div></div>
+    </div>
+  </div>
+  <script type="application/json" id="search-index" set:html={indexJson} />
+
+  <script>
+    type Entry = { t: string; u: string; x: string };
+    const data = JSON.parse(document.getElementById("search-index")?.textContent || "{}") as { host: string; entries: Entry[] };
+    const query = (new URLSearchParams(location.search).get("query") || "").trim();
+    const input = document.getElementById("search") as HTMLInputElement | null;
+    if (input) input.value = query;
+    const out = document.getElementById("search-results");
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Snippet: the sentence around the first match (~200 chars), with every
+    // matched term wrapped in <strong>, as the live Webflow results do.
+    function snippet(text: string, p: HTMLElement) {
+      const lower = text.toLowerCase();
+      let at = Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0));
+      if (!isFinite(at)) at = 0;
+      let start = Math.max(0, text.lastIndexOf(". ", at) + 2);
+      if (at - start > 120) start = text.lastIndexOf(" ", at - 80) + 1;
+      let piece = text.slice(start, start + 220);
+      const cut = piece.lastIndexOf(" ");
+      if (start + 220 < text.length && cut > 150) piece = piece.slice(0, cut);
+      const re = new RegExp(`(${terms.map(esc).join("|")})`, "gi");
+      // split() with a capture group: odd indexes are the matched terms.
+      piece.split(re).forEach((part, i) => {
+        if (!part) return;
+        const el = document.createElement(i % 2 ? "strong" : "span");
+        el.textContent = part;
+        p.appendChild(el);
+      });
+      const more = document.createElement("span");
+      more.textContent = "…";
+      p.appendChild(more);
+    }
+
+    if (out && terms.length && data.entries) {
+      const hits = data.entries
+        .map((e) => {
+          const hay = `${e.t} ${e.x}`.toLowerCase();
+          if (!terms.every((t) => hay.includes(t))) return null;
+          const title = e.t.toLowerCase();
+          const score = terms.reduce((n, t) => n + (title.includes(t) ? 10 : 0) + hay.split(t).length - 1, 0);
+          return { e, score };
+        })
+        .filter((h): h is { e: Entry; score: number } => !!h)
+        .sort((a, b) => b.score - a.score);
+      if (hits.length) {
+        const list = document.createElement("div");
+        list.className = "search-result-items";
+        for (const { e } of hits) {
+          const item = document.createElement("div");
+          const a = document.createElement("a");
+          a.href = e.u;
+          a.textContent = e.t;
+          const url = document.createElement("div");
+          url.textContent = `${data.host}${e.u === "/" ? "" : e.u}`;
+          const p = document.createElement("p");
+          snippet(e.x, p);
+          item.append(a, url, p);
+          list.appendChild(item);
+        }
+        out.replaceChildren(list);
+      }
+    }
+  </script>
+</BaseLayout>

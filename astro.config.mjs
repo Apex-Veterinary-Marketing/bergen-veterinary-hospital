@@ -63,4 +63,18 @@ export default defineConfig({
   // sitemap() lists every route; singleSitemap turns that into /sitemap.xml,
   // which robots.txt (src/pages/robots.txt.ts) points to.
   integrations: [sitemap(), singleSitemap],
+  // Keep whitespace exactly as written: compression dropped the space between
+  // text and an inline element on the next line ("visit⏎<a>" → "visit<a>"),
+  // which changes the rendered text of the Webflow-replica pages.
+  compressHTML: false,
+  // Old Webflow URLs that don't exist on this build (301). Blog index pages
+  // 2-5 were /blog?3466fc2e_page=N on Webflow; redirects can't match a query
+  // string, so /blog forwards those itself (see src/pages/blog/index.astro).
+  redirects: {
+    // Webflow's placeholder blog category (no posts) — not built here.
+    '/blog-categories/category-1': '/blog',
+    // Linked from the live FAQ but never existed on Webflow (404 there); the
+    // link text is about orthopedic surgery, so send it to that service.
+    '/services/fracture-dislocation': '/services/orthopedics',
+  },
 });

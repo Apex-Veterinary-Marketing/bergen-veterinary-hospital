@@ -1,0 +1,49 @@
+---
+// Blog index body — replica of the live Webflow /blog page (Blog page header +
+// .blog-posts list of 2 cards + w-pagination Previous/Next). Rendered by
+// src/pages/blog/index.astro (page 1) and src/pages/blog/page/[page].astro.
+import type { CollectionEntry } from "astro:content";
+import WfPageHeader from "./WfPageHeader.astro";
+import WfBlogCard from "./WfBlogCard.astro";
+import { blogPageHref } from "../lib/data/blog";
+
+export interface Props {
+  posts: CollectionEntry<"blog">[];
+  page: number;
+  totalPages: number;
+}
+const { posts, page, totalPages } = Astro.props;
+---
+
+<WfPageHeader title="Blog" />
+<div class="general-section">
+  <div class="container w-container">
+    <div class="blog-posts w-dyn-list">
+      {posts.length > 0 ? (
+        <div role="list" class="grid-2 w-dyn-items">
+          {posts.map((post) => <WfBlogCard post={post} />)}
+        </div>
+      ) : (
+        <div class="w-dyn-empty"><div>No items found.</div></div>
+      )}
+      <div role="navigation" aria-label="List" class="w-pagination-wrapper mt-4">
+        {page > 1 && (
+          <a href={blogPageHref(page - 1)} aria-label="Previous Page" class="w-pagination-previous button button-color">
+            <svg class="w-pagination-previous-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)" aria-hidden="true">
+              <path fill="none" stroke="currentColor" fill-rule="evenodd" d="M8 10L4 6l4-4"></path>
+            </svg>
+            <div class="w-inline-block">Previous</div>
+          </a>
+        )}
+        {page < totalPages && (
+          <a href={blogPageHref(page + 1)} aria-label="Next Page" class="w-pagination-next button button-color">
+            <div class="w-inline-block">Next</div>
+            <svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)" aria-hidden="true">
+              <path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path>
+            </svg>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</div>

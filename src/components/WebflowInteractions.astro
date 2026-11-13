@@ -1,0 +1,114 @@
+---
+// Site-wide replacements for the Webflow runtime (webflow.js + IX2) on the
+// replica pages. Mounted once from BaseLayout. Every page opts in with
+// attributes/classes only — no per-page script needed for these:
+//
+//   data-ix="up|left|right|fade"   entrance as measured on the live site: fade
+//                                  in while sliding --ix-distance (100px) from
+//                                  that side, when scrolled into view.
+//   data-ix-delay="200"            optional delay (ms).
+//   .rm-trigger                    opens the "How'd we do?" review popup
+//                                  (ReviewPopup.astro, in the footer).
+//   form[data-mailto-form]         a Webflow-native form. Webflow's form backend
+//                                  doesn't exist off Webflow, so on submit the
+//                                  fields are put into an email to the practice
+//                                  (mailto:, the same channel every other CTA on
+//                                  this site uses) and Webflow's .w-form-done
+//                                  success box is shown. data-subject sets the
+//                                  email subject.
+import { getSiteInfo } from "../lib/data/site";
+const site = await getSiteInfo();
+---
+
+<style is:global>
+  [data-ix] { transition: opacity var(--motion-duration-ix) var(--motion-ease-webflow), transform var(--motion-duration-ix) var(--motion-ease-webflow); }
+  .w-mod-js [data-ix]:not(.ix-in) { opacity: 0; }
+  .w-mod-js [data-ix="up"]:not(.ix-in) { transform: translate3d(0, var(--ix-distance), 0); }
+  .w-mod-js [data-ix="left"]:not(.ix-in) { transform: translate3d(calc(-1 * var(--ix-distance)), 0, 0); }
+  .w-mod-js [data-ix="right"]:not(.ix-in) { transform: translate3d(var(--ix-distance), 0, 0); }
+  @media (prefers-reduced-motion: reduce) {
+    .w-mod-js [data-ix]:not(.ix-in) { opacity: 1; transform: none; }
+  }
+</style>
+
+<script define:vars={{ email: site.email }} is:inline>
+  window.__practiceEmail = email;
+</script>
+
+<script>
+  // Entrances (live: Webflow IX2 "scroll into view").
+  const ixEls = document.querySelectorAll<HTMLElement>("[data-ix]");
+  const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); io.unobserve(e.target); } }),
+      { threshold: 0.15 }
+    );
+    ixEls.forEach((el) => io.observe(el));
+  } else ixEls.forEach(show);
+  setTimeout(() => ixEls.forEach((el) => el.classList.add("ix-in")), 4000); // failsafe
+
+  // Lightbox (live: webflow.js w-lightbox). <a class="w-lightbox" href="full.jpg"
+  // data-lightbox="group"> opens Webflow's own lightbox markup (styled by
+  // public/css/webflow.css). A .w-lightbox with no data-lightbox has no items on
+  // the live site either (clicking does nothing).
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a.w-lightbox");
+    if (!a) return;
+    e.preventDefault();
+    const group = a.dataset.lightbox;
+    if (!group) return;
+    const items = [...document.querySelectorAll<HTMLAnchorElement>(`a.w-lightbox[data-lightbox="${group}"]`)];
+    openLightbox(items.map((i) => ({ src: i.getAttribute("href")!, alt: i.querySelector("img")?.alt || "" })), items.indexOf(a));
+  });
+  function openLightbox(items: { src: string; alt: string }[], start: number) {
+    let index = start;
+    const multi = items.length > 1;
+    const el = document.createElement("div");
+    el.className = "w-lightbox-backdrop";
+    el.tabIndex = 0;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="w-lightbox-container"><div class="w-lightbox-content"><div class="w-lightbox-view" tabindex="0"><div class="w-lightbox-frame${multi ? " w-lightbox-group" : ""}"><figure class="w-lightbox-figure"><img class="w-lightbox-img w-lightbox-image" alt=""></figure></div></div><div class="w-lightbox-control w-lightbox-left" role="button" aria-label="previous image"></div><div class="w-lightbox-control w-lightbox-right" role="button" aria-label="next image"></div><div class="w-lightbox-control w-lightbox-close" role="button" aria-label="close lightbox"></div></div>${multi ? `<div class="w-lightbox-strip" role="tablist">${items.map((it, i) => `<div class="w-lightbox-item" data-i="${i}" role="tab"><div class="w-lightbox-thumbnail w-lightbox-wide"><img class="w-lightbox-thumbnail-image" src="${it.src}" alt=""></div></div>`).join("")}</div>` : ""}</div>`;
+    const img = el.querySelector<HTMLImageElement>(".w-lightbox-image")!;
+    const left = el.querySelector<HTMLElement>(".w-lightbox-left")!;
+    const right = el.querySelector<HTMLElement>(".w-lightbox-right")!;
+    const render = () => {
+      img.src = items[index].src;
+      img.alt = items[index].alt;
+      left.classList.toggle("w-lightbox-inactive", index === 0 || !multi);
+      right.classList.toggle("w-lightbox-inactive", index === items.length - 1 || !multi);
+      el.querySelectorAll(".w-lightbox-item").forEach((t, i) => t.classList.toggle("w-lightbox-active", i === index));
+    };
+    const close = () => { el.remove(); document.documentElement.classList.remove("w-lightbox-noscroll"); document.removeEventListener("keydown", onKey); };
+    const go = (d: number) => { const n = index + d; if (n >= 0 && n < items.length) { index = n; render(); } };
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") close(); else if (ev.key === "ArrowLeft") go(-1); else if (ev.key === "ArrowRight") go(1); };
+    left.addEventListener("click", (ev) => { ev.stopPropagation(); go(-1); });
+    right.addEventListener("click", (ev) => { ev.stopPropagation(); go(1); });
+    el.querySelector(".w-lightbox-close")!.addEventListener("click", close);
+    el.querySelectorAll<HTMLElement>(".w-lightbox-item").forEach((t) => t.addEventListener("click", (ev) => { ev.stopPropagation(); index = Number(t.dataset.i); render(); }));
+    el.addEventListener("click", (ev) => { const t = ev.target as Element; if (t === el || t.classList.contains("w-lightbox-frame") || t.classList.contains("w-lightbox-view") || t.classList.contains("w-lightbox-content")) close(); });
+    document.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("w-lightbox-noscroll");
+    document.body.appendChild(el);
+    render();
+    el.focus();
+  }
+
+  // Webflow-native forms → email to the practice.
+  document.querySelectorAll<HTMLFormElement>("form[data-mailto-form]").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = (window as any).__practiceEmail as string;
+      const lines: string[] = [];
+      new FormData(form).forEach((value, name) => {
+        if (typeof value === "string" && value.trim()) lines.push(`${name.replace(/-/g, " ")}: ${value}`);
+      });
+      const subject = form.dataset.subject || form.dataset.name || "Website form";
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      const wrap = form.closest(".w-form");
+      const done = wrap?.querySelector<HTMLElement>(".w-form-done");
+      if (done) { form.style.display = "none"; done.style.display = "block"; }
+    });
+  });
+</script>

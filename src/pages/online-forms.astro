@@ -1,20 +1,27 @@
 ---
-// Generic forms hub — no dedicated "forms list" collection exists in
-// Skeleton's content model, so this ships as a single-form placeholder
-// page (New Patient Form) an AI/dev extends with more embeds per client
-// as needed. See Skeleton-Build-Spec.md §8.
+// /online-forms — replica of the live bergenvet.com "New Patient Center" page
+// (Webflow V2.5): the shared "Patient Forms" button grid, nested in an extra
+// general-section exactly as live.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
 ---
 
-<BaseLayout title="Online Forms" description="New patient and other online forms.">
-  <PageHeaderBanner heading="Online Forms" />
-  <div class="page-section">
-    <GravityFormEmbed formId="new-patient" context="general-info" heading="New Patient Form" />
+<BaseLayout
+  title="Our Online Forms | Bergen Veterinary Hospital"
+  titleTemplate="full"
+  description={`Searching for a "vet near me"? Bergen Veterinary Hospital In Teaneck, NJ, Strives To Provide You With A Variety Of Forms That Can Simplify Caring For Your Pet.`}
+>
+  <WfPageHeader title="New Patient Center" />
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="general-section">
+        <div class="container w-container">
+          <h2 class="display-2 text-center">Patient Forms</h2>
+          <div class="grid-4 patient-form-grid">
+            <a href="/new-patient-form" class="button button-medium patient-form-button w-button w-node-_263eb6cf-e2da-6797-d558-ad0b24804031-2480402b">New Patient Form</a><a href="/consent-form" class="button button-medium patient-form-button w-button"> Consent Form</a><a href="/anesthesia-surgery-consent-form" class="button button-medium patient-form-button hide w-button">Anesthesia &amp; Surgery Consent Form</a><a href="/consent-for-antibiotic-use-without-proper-diagnostic-testing-form" class="button button-medium patient-form-button hide w-button">Consent for Antibiotic Use Without Proper Diagnostic Testing Form</a><a href="/consent-against-medical-advice-form" class="button button-medium patient-form-button hide w-button">Consent Against Medical Advice Form</a><a href="/heartworm-test-waiver" class="button button-medium patient-form-button hide w-button">Heartworm Test Waiver</a><a href="/telemedicine-consent-form" class="button button-medium patient-form-button hide w-button">Telemedicine Consent Form</a><a href="/records-release-form" class="button button-medium patient-form-button w-button">Records Release Form</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </BaseLayout>
-
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-</style>

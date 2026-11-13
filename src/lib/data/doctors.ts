@@ -1,7 +1,8 @@
 import { getCollection, getEntry } from "astro:content";
 
 export async function getAllDoctors() {
-  return getCollection("doctors");
+  const all = await getCollection("doctors");
+  return all.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 }
 export async function getDoctorBySlug(slug: string) {
   return getEntry("doctors", slug);

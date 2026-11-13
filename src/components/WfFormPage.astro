@@ -1,0 +1,39 @@
+---
+// Shared layout of the live bergenvet.com patient-form pages (/new-patient-form,
+// /consent-form, /records-release-form, ...): page-header banner + one
+// general-section holding the form embed, exactly as live.
+// - gravityFormId: Gravity Forms iframe from the agency onboarding WP site
+//   (live src is protocol-relative "//onboarding…"; forced to https here) plus
+//   that plugin's gfembed.min.js, which auto-resizes the iframe — both as live.
+// - jotformId: Jotform's script embed (document.write-based, so it stays a
+//   plain synchronous inline script, as live).
+// Optional intro copy goes in the default slot (rendered above the embed).
+// Pages pass accessibilityWidget={false}: the live site excludes UserWay here.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import WfPageHeader from "./WfPageHeader.astro";
+
+export interface Props {
+  title: string; // live <title> (full)
+  heading?: string; // banner h1 (defaults to title)
+  description?: string;
+  gravityFormId?: number;
+  jotformId?: string;
+}
+const { title, heading = title, description, gravityFormId, jotformId } = Astro.props;
+const gfSrc = gravityFormId ? `https://onboarding.apexveterinarymarketing.com/gfembed/?f=${gravityFormId}` : undefined;
+const jfSrc = jotformId ? `https://form.jotform.com/jsform/${jotformId}` : undefined;
+---
+
+<BaseLayout title={title} titleTemplate="full" description={description} accessibilityWidget={false}>
+  <WfPageHeader title={heading} />
+  <div class="general-section">
+    <div class="container w-container">
+      <slot />
+      <div class="w-embed w-iframe w-script">
+        {gfSrc && <iframe src={gfSrc} width="100%" height="500" frameborder="0" class="gfiframe" loading="lazy" title={heading}></iframe>}
+        {jfSrc && <script is:inline type="text/javascript" src={jfSrc}></script>}
+      </div>
+    </div>
+  </div>
+  {gfSrc && <script is:inline src="https://onboarding.apexveterinarymarketing.com/wp-content/plugins/gravity-forms-iframe-master/assets/scripts/gfembed.min.js"></script>}
+</BaseLayout>

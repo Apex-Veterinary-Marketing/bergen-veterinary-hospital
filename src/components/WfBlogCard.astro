@@ -1,0 +1,27 @@
+---
+// Blog post card — replica of the live Webflow blog list item
+// (.blog-posts-card.w-dyn-item > a.blog-post-wrapper). Used by /blog, its
+// static pages, /blog-categories/<slug> and the post page's "Our Latest Stories".
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { postHref, formatPostDate } from "../lib/data/blog";
+
+export interface Props {
+  post: CollectionEntry<"blog">;
+}
+const { post } = Astro.props;
+---
+
+<div role="listitem" class="blog-posts-card w-dyn-item">
+  <a href={postHref(post)} class="blog-post-wrapper w-inline-block">
+    {post.data.postThumbnail && (
+      <Image src={post.data.postThumbnail} alt={post.data.thumbnailAlt || post.data.name} class="blog-post-image" widths={[480, 800]} sizes="(max-width: 767px) 100vw, 480px" />
+    )}
+    <div class="card-content">
+      <div class="blog-post-date">{formatPostDate(post)}</div>
+      <h2 class="blog-post-title">{post.data.name}</h2>
+      {post.data.postSummary && <p>{post.data.postSummary}</p>}
+      <div class="read-more-wrap"><div class="read-more-link">Read More →</div></div>
+    </div>
+  </a>
+</div>

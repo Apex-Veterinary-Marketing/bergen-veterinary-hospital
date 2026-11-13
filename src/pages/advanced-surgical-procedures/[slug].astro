@@ -1,0 +1,46 @@
+---
+// Advanced surgical procedure — replica of the live Webflow "Advanced
+// Surgical Procedures Template" (detail_advanced-surgical-procedures):
+// section.page-header ("We are here to help" + plain h1 name, the site's
+// default cover — the template does not bind page-header-image) then a
+// section.general-section with content-block-1 and -2 as two
+// .services-content-rt.full-width rich texts. The template binds no images,
+// and has no SEO title/description set, so live's <title> is the site name;
+// metaTitle/metaDescription are kept in the content files — the description
+// is used here (live has none), the title follows live.
+// Listed (hand-built links) on /emergency-critical-surgical-services.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getAllAdvancedSurgicalProcedures } from "../../lib/data/advancedSurgicalProcedures";
+import { getSiteInfo } from "../../lib/data/site";
+import { unlinkScheduledArticles } from "../../lib/data/blog";
+import { withTrackingPhone } from "../../lib/utils/phone";
+
+export async function getStaticPaths() {
+  const procedures = await getAllAdvancedSurgicalProcedures();
+  return procedures.map((procedure) => ({ params: { slug: procedure.id }, props: { procedure } }));
+}
+
+const { procedure } = Astro.props;
+const site = await getSiteInfo();
+const clean = async (html: string) => withTrackingPhone(await unlinkScheduledArticles(html), site);
+const bodies = (await Promise.all(procedure.data.contentBlocks.map((b) => clean(b.body)))).filter((html) => html.trim());
+---
+
+<BaseLayout title={site.practiceName} titleTemplate="full" description={procedure.data.metaDescription} breadcrumb={procedure.data.name}>
+  <section class="page-header">
+    <div class="w-layout-blockcontainer container w-container">
+      <div class="page-header-content">
+        <div class="page-pre-heading">We are here to help</div>
+        <h1>{procedure.data.name}</h1>
+      </div>
+    </div>
+    <div class="page-header-overlay"></div>
+    <img src="/images/site/template-main-cover-image.jpg" alt="" class="page-header-background-image" />
+    <div class="page-header-fade-out-block"></div>
+  </section>
+  <section class="general-section">
+    <div class="w-layout-blockcontainer container w-container">
+      {bodies.map((html) => <div class="services-content-rt full-width w-richtext" set:html={html} />)}
+    </div>
+  </section>
+</BaseLayout>

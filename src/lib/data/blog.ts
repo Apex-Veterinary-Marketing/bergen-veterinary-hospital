@@ -46,3 +46,21 @@ export async function unlinkScheduledArticles(html: string) {
   const link = new RegExp(`<a href="${base}/([a-z0-9-]+)/?"[^>]*>([\\s\\S]*?)</a>`, "g");
   return html.replace(link, (match, slug, text) => (live.has(slug) ? match : text));
 }
+
+// Blog index (replica of the live Webflow /blog list): the collection list is
+// limited to the newest BLOG_INDEX_LIMIT posts, BLOG_PAGE_SIZE per page. Live
+// paginates with ?3466fc2e_page=N; here page 1 is BLOG_BASE and page N is a
+// static page at BLOG_BASE/page/N (BLOG_BASE redirects the old query URL).
+export const BLOG_INDEX_LIMIT = 10;
+export const BLOG_PAGE_SIZE = 2;
+export const blogPageHref = (page: number) => (page <= 1 ? BLOG_BASE : `${BLOG_BASE}/page/${page}`);
+export async function getBlogIndexPages() {
+  const posts = (await getAllPosts()).slice(0, BLOG_INDEX_LIMIT);
+  const pages: (typeof posts)[] = [];
+  for (let i = 0; i < posts.length; i += BLOG_PAGE_SIZE) pages.push(posts.slice(i, i + BLOG_PAGE_SIZE));
+  return pages.length ? pages : [[]];
+}
+/** Display date as Webflow prints it ("November 11, 2026"); pubDate is a UTC calendar date. */
+export function formatPostDate(post: CollectionEntry<"blog">) {
+  return post.data.monthLabel || post.data.pubDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+}
