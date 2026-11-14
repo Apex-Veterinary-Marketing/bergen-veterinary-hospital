@@ -47,5 +47,7 @@
 // placeholder instead — safe to fill these in one at a time during client
 // intake, never blocks a build.
 export const gravityFormEmbeds: Record<string, string> = {
+  // Bergen: Gravity Forms form 860, "How'd We Do?" feedback (also embedded directly in ReviewPopup.astro).
+  "reputation-feedback": `<iframe src="https://onboarding.apexveterinarymarketing.com/gfembed/?f=860" width="100%" height="420" frameborder="0" class="gfiframe" title="Feedback form" style="width:100%;border:0;"></iframe>`,
   // contact: `<iframe src="https://example.com/embed/contact-form/" title="Contact form" loading="lazy" style="width:100%;border:0;min-height:32rem;"></iframe>`,
 };

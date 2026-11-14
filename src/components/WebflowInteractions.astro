@@ -95,6 +95,31 @@ const site = await getSiteInfo();
     el.focus();
   }
 
+  // Gravity Forms iframe auto-height (replaces the plugin's gfembed.min.js, which
+  // only starts after each iframe's load event and so misses iframes that load
+  // before it runs). Same protocol: ask each iframe.gfiframe for its size every
+  // 500ms ({message:"size", index}); the form replies with its height and the
+  // index we sent, which is the iframe's position among all page iframes.
+  {
+    const frames = document.getElementsByTagName("iframe");
+    window.addEventListener("message", (e) => {
+      const d = e.data;
+      if (!d || d.message !== "size") return;
+      const f = frames[d.index];
+      if (f && f.classList.contains("gfiframe") && e.source === f.contentWindow) {
+        const h = parseInt(d.height, 10);
+        if (h > 0 && String(h) !== f.getAttribute("height")) { f.height = String(h); f.setAttribute("scrolling", "no"); }
+      }
+    });
+    if (document.querySelector("iframe.gfiframe")) {
+      setInterval(() => {
+        for (let i = 0; i < frames.length; i++) {
+          if (frames[i].classList.contains("gfiframe")) frames[i].contentWindow?.postMessage({ message: "size", index: i }, "*");
+        }
+      }, 500);
+    }
+  }
+
   // Webflow-native forms → email to the practice.
   document.querySelectorAll<HTMLFormElement>("form[data-mailto-form]").forEach((form) => {
     form.addEventListener("submit", (e) => {

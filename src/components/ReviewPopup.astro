@@ -2,12 +2,15 @@
 // "How'd we do?" review popup — exact replica of the live Webflow "RM" widget
 // (rm-widget markup/classes 1:1, styles in site-webflow.css). Any `.rm-trigger`
 // link opens it. Like → thank-you stage with review-site links (site.ts);
-// Dislike → "What can we improve?" form, sent by email (see
-// WebflowInteractions.astro, form[data-mailto-form]). Replaces the skeleton's
+// Dislike → "What can we improve?" — Gravity Forms form 860 on the agency
+// onboarding site (same iframe as the consent forms; auto-height in WebflowInteractions;
+// the Webflow original posted to Webflow's form backend). Replaces the skeleton's
 // ReputationWidget on this site.
 import { getSiteInfo } from "../lib/data/site";
 const site = await getSiteInfo();
 const I = "/images/site/rm/";
+// Gravity Forms "How'd We Do?" feedback form (Name, Phone, Email, Message).
+const FEEDBACK_FORM_SRC = "https://onboarding.apexveterinarymarketing.com/gfembed/?f=860";
 const reviews = [
   { href: site.googleReviewsLink, icon: "google-white.svg", label: "Google", cls: "" },
   { href: site.facebookReviewsLink, icon: "facebook-white.svg", label: "Facebook", cls: "facebook" },
@@ -63,26 +66,12 @@ const reviews = [
         </div>
         <div class="rm-content _3" data-rm-stage="3">
           <div class="rm-content-wrapper">
-            <div class="w-form">
-              <form name="wf-form-Reputation-Management" data-name="Reputation Management" data-subject="Website feedback: what can we improve?" data-mailto-form>
-                <div class="rm-modal-header">
-                  <h2 class="rm-title">What Can We Improve?</h2>
-                  <div class="rm-tagline">Please tell us what we can improve. We love to hear from our clients. Please let us know if there are any areas that you think we could improve upon.</div>
-                </div>
-                <div class="rm-form-flex">
-                  <div class="rm-form-column">
-                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Name" placeholder="Name" type="text" id="rm-Name" required aria-label="Name" /></div>
-                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Phone-Number" placeholder="Phone Number" type="text" id="rm-Phone-Number" required aria-label="Phone Number" /></div>
-                    <div class="field-group-2"><input class="text-field w-input" maxlength="256" name="Email" placeholder="Email" type="email" id="rm-Email" required aria-label="Email" /></div>
-                  </div>
-                  <div class="rm-form-column _2nd">
-                    <div class="field-group-2"><textarea placeholder="Message" maxlength="5000" id="rm-Message" name="Message" class="textarea w-input" aria-label="Message"></textarea></div>
-                    <input type="submit" class="submit w-button" value="Submit" />
-                  </div>
-                </div>
-              </form>
-              <div class="success-message w-form-done"><div>Thank you! Your submission has been received!</div></div>
-              <div class="error-message w-form-fail"><div>Oops! Something went wrong while submitting the form.</div></div>
+            <div class="rm-modal-header">
+              <h2 class="rm-title">What Can We Improve?</h2>
+              <div class="rm-tagline">Please tell us what we can improve. We love to hear from our clients. Please let us know if there are any areas that you think we could improve upon.</div>
+            </div>
+            <div class="rm-gf-embed">
+              <iframe data-src={FEEDBACK_FORM_SRC} width="100%" height="420" frameborder="0" class="gfiframe" title="What can we improve? feedback form" data-rm-form></iframe>
             </div>
           </div>
         </div>
@@ -100,6 +89,9 @@ const reviews = [
   [data-rm] .rm-modal .rm-pet { display: none; }
   [data-rm] .rm-modal .rm-pet.is-active { display: block; }
   [data-rm] .close { cursor: pointer; }
+  /* Gravity Forms iframe inside the modal: full width of the content column. */
+  [data-rm] .rm-gf-embed { width: 100%; }
+  [data-rm] .rm-gf-embed iframe { display: block; width: 100%; border: 0; }
 </style>
 
 <script>
@@ -110,6 +102,10 @@ const reviews = [
       root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.toggle("is-active", s.dataset.rmStage === n));
       const pet = n === "2" ? "happy" : n === "3" ? "sad" : "neutral";
       root.querySelectorAll<HTMLElement>("[data-rm-pet]").forEach((p) => p.classList.toggle("is-active", p.dataset.rmPet === pet));
+      // Load the Gravity Forms feedback form the first time its step opens
+      // (not on every page view); WebflowInteractions sizes it to its content.
+      const form = root.querySelector<HTMLIFrameElement>("[data-rm-form]");
+      if (n === "3" && form && !form.getAttribute("src")) form.src = form.dataset.src!;
     };
     let lastFocus: Element | null = null;
     const open = () => {
@@ -137,3 +133,4 @@ const reviews = [
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrapper.classList.contains("is-open")) close(); });
   }
 </script>
+
