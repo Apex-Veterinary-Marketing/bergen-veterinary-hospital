@@ -98,24 +98,23 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
  * (near-black, the --on-gold role) instead. Text over photos (page headers, the check-up band)
  * stays white.
  * ------------------------------------------------------------------------ */
-/* Footer (gold --main-dark background) */
-.footer,
-.footer .footer-heading-2,
-.footer .mobile-footer-heading-2,
-.footer .footer-link-2,
-.footer .footer-link-2:hover,
-.footer .footer_practice,
-.footer .footer-signature-wrapper-2,
-.footer .footer-signature,
-.footer .link-marketing-site-2 {
-  color: var(--on-gold);
+/* Footer: darker gold so the live white text passes (4.5:1). */
+.footer {
+  background-color: var(--footer-gold);
 }
-/* Gold social-icon circles (header, footer, contact blocks) */
+/* Social-icon circles (header, footer, contact blocks): darker gold so the live
+   white icons pass the 3:1 non-text contrast; hover darkens to the footer gold.
+   Still lighter than the footer, as on live. */
 .social-icon-link,
 .social-icon-link-2,
 .social-icon-link-3,
 .social-icon-link-4 {
-  color: var(--on-gold);
+  background-color: var(--icon-gold);
+  color: var(--white);
+}
+.social-icon-link:hover,
+.social-icon-link-2:hover {
+  background-color: var(--footer-gold);
 }
 /* Gold buttons and their hover states */
 .button.button-color,
