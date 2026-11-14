@@ -90,3 +90,67 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
     bottom: 18px !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Contrast: dark text on gold (client request, 2026-11-13)
+ * The live Webflow site puts white text/icons on its gold backgrounds (about
+ * 2:1). On this build, everything sitting on a gold fill uses --on-main
+ * (near-black) instead. Text over photos (page headers, the check-up band)
+ * stays white.
+ * ------------------------------------------------------------------------ */
+/* Footer (gold --main-dark background) */
+.footer,
+.footer .footer-heading-2,
+.footer .mobile-footer-heading-2,
+.footer .footer-link-2,
+.footer .footer-link-2:hover,
+.footer .footer_practice,
+.footer .footer-signature-wrapper-2,
+.footer .footer-signature,
+.footer .link-marketing-site-2 {
+  color: var(--on-main);
+}
+/* Gold social-icon circles (header, footer, contact blocks) */
+.social-icon-link,
+.social-icon-link-2,
+.social-icon-link-3,
+.social-icon-link-4 {
+  color: var(--on-main);
+}
+/* Gold buttons and their hover states */
+.button.button-color,
+.button.button-color:hover,
+.button.button-color-outline:hover,
+.button.button-color-outline.online-pharmacy:hover,
+.button-12,
+.button-12.button-inline-block:hover {
+  color: var(--on-main);
+}
+/* FAQ question bars */
+.accordion-header {
+  color: var(--on-main);
+}
+/* Meet the Team: three "About Us" cards and the "About the Team" band */
+.about-us .paragraph.white,
+.dark-color-bg .section-title-top.white,
+.dark-color-bg .section-title.white,
+.dark-color-bg .about-the-team-paragraph {
+  color: var(--on-main);
+}
+.dark-color-bg .color-line.white {
+  background-color: var(--on-main);
+}
+/* Blog post "Our Latest Stories" band, 404 page, gallery "+" overlay, selects */
+.filled-section.main,
+._404,
+.office-gallery-lightbox-overlay,
+.field-select {
+  color: var(--on-main);
+}
+/* Mobile call bar (gold strip): dark labels and icons */
+.callbar-link {
+  color: var(--on-main);
+}
+.callbar-phone {
+  background-image: url(/images/site/phone-dark.svg);
+}

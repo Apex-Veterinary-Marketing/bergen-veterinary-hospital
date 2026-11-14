@@ -76,12 +76,12 @@
    * Names for jobs the Base collection doesn't name. Each maps to a Tier 1
    * token by default. Re-point these (not the components) to change a role.
    * ---------------------------------------------------------------------- */
-  --heading: var(--main); /* h1-h6 color */
-  --on-main: var(--white); /* text/icons on --main surfaces */
+  --heading: var(--text); /* h1-h6 color (Bergen: headings are body-text gray, as on the live site) */
+  --on-main: var(--cta); /* text/icons on --main surfaces (Bergen: near-black — white on the gold fails contrast) */
   --on-cta: var(--white); /* text/icons on --cta buttons. The generator sets this
                             to --main-dark instead when the brand accent is too
                             light for white text. */
-  --focus-ring: var(--main-light); /* :focus-visible outline color */
+  --focus-ring: var(--text); /* :focus-visible outline color (Bergen: the cream --main-light is invisible on white) */
 
   /* Header state (JS toggles .is-scrolled; Header.astro re-points these) */
   --header-bg: transparent;
@@ -89,8 +89,8 @@
 
   /* Footer */
   --footer-bg: var(--main-dark);
-  --footer-text: var(--white-o85);
-  --footer-heading: var(--white);
+  --footer-text: var(--on-main); /* Bergen: dark text on the gold footer */
+  --footer-heading: var(--on-main);
   --footer-border: var(--main-soft);
 
   /*

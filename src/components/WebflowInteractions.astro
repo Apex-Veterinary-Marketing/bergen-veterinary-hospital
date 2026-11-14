@@ -29,6 +29,11 @@ const site = await getSiteInfo();
   @media (prefers-reduced-motion: reduce) {
     .w-mod-js [data-ix]:not(.ix-in) { opacity: 1; transform: none; }
   }
+  /* Lightbox fade (webflow.css starts backdrop + view at opacity 0; webflow.js fades them in). */
+  .w-lightbox-backdrop { transition: opacity var(--motion-duration-slow) var(--motion-ease-webflow); }
+  .w-lightbox-backdrop.is-open { opacity: 1; }
+  .w-lightbox-backdrop .w-lightbox-view { transition: opacity var(--motion-duration-slow) var(--motion-ease-webflow); }
+  .w-lightbox-backdrop .w-lightbox-view.is-loaded { opacity: 1; }
 </style>
 
 <script define:vars={{ email: site.email }} is:inline>
@@ -62,37 +67,80 @@ const site = await getSiteInfo();
     openLightbox(items.map((i) => ({ src: i.getAttribute("href")!, alt: i.querySelector("img")?.alt || "" })), items.indexOf(a));
   });
   function openLightbox(items: { src: string; alt: string }[], start: number) {
+    // Same DOM and classes webflow.js builds, so public/css/webflow.css styles
+    // it exactly like live (that CSS starts the backdrop and view at opacity 0;
+    // .is-open / .is-loaded below fade them in, as webflow.js does).
     let index = start;
     const multi = items.length > 1;
+    const lastFocus = document.activeElement as HTMLElement | null;
     const el = document.createElement("div");
     el.className = "w-lightbox-backdrop";
-    el.tabIndex = 0;
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
-    el.innerHTML = `<div class="w-lightbox-container"><div class="w-lightbox-content"><div class="w-lightbox-view" tabindex="0"><div class="w-lightbox-frame${multi ? " w-lightbox-group" : ""}"><figure class="w-lightbox-figure"><img class="w-lightbox-img w-lightbox-image" alt=""></figure></div></div><div class="w-lightbox-control w-lightbox-left" role="button" aria-label="previous image"></div><div class="w-lightbox-control w-lightbox-right" role="button" aria-label="next image"></div><div class="w-lightbox-control w-lightbox-close" role="button" aria-label="close lightbox"></div></div>${multi ? `<div class="w-lightbox-strip" role="tablist">${items.map((it, i) => `<div class="w-lightbox-item" data-i="${i}" role="tab"><div class="w-lightbox-thumbnail w-lightbox-wide"><img class="w-lightbox-thumbnail-image" src="${it.src}" alt=""></div></div>`).join("")}</div>` : ""}</div>`;
+    el.setAttribute("aria-label", "Photo gallery");
+    el.innerHTML =
+      `<div class="w-lightbox-container"><div class="w-lightbox-content${multi ? " w-lightbox-group" : ""}">` +
+      `<div class="w-lightbox-view" tabindex="0"><div class="w-lightbox-frame"><figure class="w-lightbox-figure"><img class="w-lightbox-img w-lightbox-image" alt=""></figure></div></div>` +
+      `<div class="w-lightbox-spinner w-lightbox-hide" role="progressbar" aria-live="polite" aria-hidden="true" aria-busy="false" aria-valuemin="0" aria-valuemax="100" aria-label="loading image"></div>` +
+      `<div class="w-lightbox-control w-lightbox-left" role="button" aria-label="previous image" tabindex="0"></div>` +
+      `<div class="w-lightbox-control w-lightbox-right" role="button" aria-label="next image" tabindex="0"></div>` +
+      `<div class="w-lightbox-control w-lightbox-close" role="button" aria-label="close lightbox" tabindex="0"></div></div>` +
+      (multi
+        ? `<div class="w-lightbox-strip" role="tablist">${items
+            .map((it, i) => `<div class="w-lightbox-item" data-i="${i}" role="tab" tabindex="0" aria-label="show item ${i + 1} of ${items.length}"><div class="w-lightbox-thumbnail"><img class="w-lightbox-img w-lightbox-thumbnail-image" src="${it.src}" alt=""></div></div>`)
+            .join("")}</div>`
+        : "") +
+      `</div>`;
+    const view = el.querySelector<HTMLElement>(".w-lightbox-view")!;
     const img = el.querySelector<HTMLImageElement>(".w-lightbox-image")!;
-    const left = el.querySelector<HTMLElement>(".w-lightbox-left")!;
-    const right = el.querySelector<HTMLElement>(".w-lightbox-right")!;
+    // Thumbnails: Webflow tags each image wide/tall so it covers its square tile.
+    el.querySelectorAll<HTMLImageElement>(".w-lightbox-thumbnail-image").forEach((t) => {
+      const tag = () => {
+        const box = t.parentElement!.getBoundingClientRect();
+        t.classList.add(t.naturalWidth / t.naturalHeight > box.width / box.height ? "w-lightbox-wide" : "w-lightbox-tall");
+      };
+      t.complete && t.naturalWidth ? tag() : t.addEventListener("load", tag, { once: true });
+    });
     const render = () => {
+      view.classList.remove("is-loaded");
+      img.onload = () => view.classList.add("is-loaded");
       img.src = items[index].src;
       img.alt = items[index].alt;
-      left.classList.toggle("w-lightbox-inactive", index === 0 || !multi);
-      right.classList.toggle("w-lightbox-inactive", index === items.length - 1 || !multi);
-      el.querySelectorAll(".w-lightbox-item").forEach((t, i) => t.classList.toggle("w-lightbox-active", i === index));
+      if (img.complete && img.naturalWidth) view.classList.add("is-loaded");
+      el.querySelector(".w-lightbox-left")!.classList.toggle("w-lightbox-inactive", !multi || index === 0);
+      el.querySelector(".w-lightbox-right")!.classList.toggle("w-lightbox-inactive", !multi || index === items.length - 1);
+      el.querySelectorAll(".w-lightbox-item").forEach((t, i) => {
+        t.classList.toggle("w-lightbox-active", i === index);
+        t.setAttribute("aria-selected", String(i === index));
+      });
     };
-    const close = () => { el.remove(); document.documentElement.classList.remove("w-lightbox-noscroll"); document.removeEventListener("keydown", onKey); };
+    const close = () => {
+      el.classList.remove("is-open");
+      document.documentElement.classList.remove("w-lightbox-noscroll");
+      document.removeEventListener("keydown", onKey);
+      setTimeout(() => el.remove(), 300);
+      lastFocus?.focus?.();
+    };
+    // Like webflow.js: no wrap-around — the arrow at either end is hidden (w-lightbox-inactive).
     const go = (d: number) => { const n = index + d; if (n >= 0 && n < items.length) { index = n; render(); } };
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") close(); else if (ev.key === "ArrowLeft") go(-1); else if (ev.key === "ArrowRight") go(1); };
-    left.addEventListener("click", (ev) => { ev.stopPropagation(); go(-1); });
-    right.addEventListener("click", (ev) => { ev.stopPropagation(); go(1); });
-    el.querySelector(".w-lightbox-close")!.addEventListener("click", close);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") close();
+      else if (ev.key === "ArrowLeft") go(-1);
+      else if (ev.key === "ArrowRight") go(1);
+      else if ((ev.key === "Enter" || ev.key === " ") && (ev.target as Element).matches?.(".w-lightbox-control, .w-lightbox-item")) { ev.preventDefault(); (ev.target as HTMLElement).click(); }
+    };
+    el.querySelector(".w-lightbox-left")!.addEventListener("click", (ev) => { ev.stopPropagation(); go(-1); });
+    el.querySelector(".w-lightbox-right")!.addEventListener("click", (ev) => { ev.stopPropagation(); go(1); });
+    el.querySelector(".w-lightbox-close")!.addEventListener("click", (ev) => { ev.stopPropagation(); close(); });
+    el.querySelector(".w-lightbox-figure")!.addEventListener("click", (ev) => { ev.stopPropagation(); go(1); });
     el.querySelectorAll<HTMLElement>(".w-lightbox-item").forEach((t) => t.addEventListener("click", (ev) => { ev.stopPropagation(); index = Number(t.dataset.i); render(); }));
-    el.addEventListener("click", (ev) => { const t = ev.target as Element; if (t === el || t.classList.contains("w-lightbox-frame") || t.classList.contains("w-lightbox-view") || t.classList.contains("w-lightbox-content")) close(); });
+    el.addEventListener("click", close); // anything else (the dark backdrop) closes, as on live
     document.addEventListener("keydown", onKey);
     document.documentElement.classList.add("w-lightbox-noscroll");
     document.body.appendChild(el);
     render();
-    el.focus();
+    requestAnimationFrame(() => el.classList.add("is-open"));
+    view.focus();
   }
 
   // Gravity Forms iframe auto-height (replaces the plugin's gfembed.min.js, which

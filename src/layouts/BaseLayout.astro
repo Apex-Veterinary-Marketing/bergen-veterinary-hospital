@@ -184,9 +184,7 @@ const graph = normalizeIds(
       /* Base element styles come from the Webflow replica (public/css/webflow.css +
          styles/site.css) — no skeleton resets here, so the pages render exactly
          like the live site. Only the accessibility helpers below are added. */
-      /* Keyboard focus ring. Uses --cta (near-black) rather than --focus-ring:
-         Bergen's --main-light is a pale cream that wouldn't show on white. */
-      :focus-visible { outline: 2px solid var(--cta); outline-offset: 2px; }
+      :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
       main.content { display: block; }
       body.has-open-modal { overflow: hidden; }
 

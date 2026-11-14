@@ -251,7 +251,8 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
     update();
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
 
-    // Dropdowns (click to toggle, like data-hover="false" in Webflow)
+    // Dropdowns: click/Enter toggles (as on live); on desktop with a mouse they also
+    // open on hover (client request — live Webflow is click-only, data-hover="false").
     const closeAll = (except?: Element) =>
       header.querySelectorAll("[data-dropdown]").forEach((dd) => {
         if (except && (dd === except || dd.contains(except))) return;
@@ -259,16 +260,38 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
         dd.querySelector(":scope > .w-dropdown-list")?.classList.remove("w--open");
         dd.querySelector(":scope > .w-dropdown-toggle")?.setAttribute("aria-expanded", "false");
       });
+    const setOpen = (dd: Element, isOpen: boolean) => {
+      const toggle = dd.querySelector(":scope > .w-dropdown-toggle")!;
+      toggle.classList.toggle("w--open", isOpen);
+      dd.querySelector(":scope > .w-dropdown-list")?.classList.toggle("w--open", isOpen);
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) closeAll(dd);
+    };
+    // Hover only where the nav isn't collapsed into the mobile menu and the
+    // device can really hover (no tap-to-hover on touch screens).
+    const hoverNav = matchMedia("(min-width: 992px) and (hover: hover) and (pointer: fine)");
+    const HOVER_CLOSE_DELAY = 200; // ms grace to move the pointer from the toggle into the list
     header.querySelectorAll<HTMLElement>("[data-dropdown] > .w-dropdown-toggle").forEach((toggle) => {
       const dd = toggle.parentElement!;
-      const open = () => {
-        const isOpen = toggle.classList.toggle("w--open");
-        dd.querySelector(":scope > .w-dropdown-list")?.classList.toggle("w--open", isOpen);
-        toggle.setAttribute("aria-expanded", String(isOpen));
-        closeAll(dd);
-      };
-      toggle.addEventListener("click", (e) => { e.stopPropagation(); open(); });
-      toggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      const toggleOpen = () => setOpen(dd, !toggle.classList.contains("w--open"));
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        // A hover already opened it: keep it open on click instead of closing it.
+        if (hoverNav.matches && (dd as HTMLElement).dataset.hoverOpened === "1") { (dd as HTMLElement).dataset.hoverOpened = ""; return; }
+        toggleOpen();
+      });
+      toggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleOpen(); } });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      dd.addEventListener("mouseenter", () => {
+        if (!hoverNav.matches) return;
+        clearTimeout(timer);
+        if (!toggle.classList.contains("w--open")) { setOpen(dd, true); (dd as HTMLElement).dataset.hoverOpened = "1"; }
+      });
+      dd.addEventListener("mouseleave", () => {
+        if (!hoverNav.matches) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => { setOpen(dd, false); (dd as HTMLElement).dataset.hoverOpened = ""; }, HOVER_CLOSE_DELAY);
+      });
     });
     document.addEventListener("click", (e) => { if (!header.contains(e.target as Node)) closeAll(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });

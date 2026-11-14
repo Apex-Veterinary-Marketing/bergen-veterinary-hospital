@@ -37,3 +37,23 @@ const photos = [
   </div>
   <div class="closing-section-gallery"><img src="/images/site/photo-gallery/gallery-dog.png" alt="" loading="lazy" /></div>
 </BaseLayout>
+
+<style>
+  /* Tile hover (live: Webflow IX2) — the "+" overlay is hidden until hover, and
+     the photo zooms to 112.5% inside the rounded tile. */
+  .office-gallery-lightbox.photo-gallery .office-gallery-lightbox-overlay {
+    opacity: 0;
+    transition: opacity var(--motion-duration-slow) var(--motion-ease-webflow);
+  }
+  .office-gallery-lightbox.photo-gallery .office-gallery-thumbnail {
+    transition: transform var(--motion-duration-slow) var(--motion-ease-webflow);
+  }
+  .office-gallery-lightbox.photo-gallery:hover .office-gallery-lightbox-overlay,
+  .office-gallery-lightbox.photo-gallery:focus-visible .office-gallery-lightbox-overlay {
+    opacity: 1;
+  }
+  .office-gallery-lightbox.photo-gallery:hover .office-gallery-thumbnail,
+  .office-gallery-lightbox.photo-gallery:focus-visible .office-gallery-thumbnail {
+    transform: scale(1.125);
+  }
+</style>
