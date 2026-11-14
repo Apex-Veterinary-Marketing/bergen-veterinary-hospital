@@ -94,8 +94,8 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 /* ---------------------------------------------------------------------------
  * Contrast: dark text on gold (client request, 2026-11-13)
  * The live Webflow site puts white text/icons on its gold backgrounds (about
- * 2:1). On this build, everything sitting on a gold fill uses --on-main
- * (near-black) instead. Text over photos (page headers, the check-up band)
+ * 2:1). On this build, everything sitting on a gold fill uses --on-gold
+ * (near-black, the --on-gold role) instead. Text over photos (page headers, the check-up band)
  * stays white.
  * ------------------------------------------------------------------------ */
 /* Footer (gold --main-dark background) */
@@ -108,14 +108,14 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 .footer .footer-signature-wrapper-2,
 .footer .footer-signature,
 .footer .link-marketing-site-2 {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 /* Gold social-icon circles (header, footer, contact blocks) */
 .social-icon-link,
 .social-icon-link-2,
 .social-icon-link-3,
 .social-icon-link-4 {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 /* Gold buttons and their hover states */
 .button.button-color,
@@ -124,32 +124,32 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 .button.button-color-outline.online-pharmacy:hover,
 .button-12,
 .button-12.button-inline-block:hover {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 /* FAQ question bars */
 .accordion-header {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 /* Meet the Team: three "About Us" cards and the "About the Team" band */
 .about-us .paragraph.white,
 .dark-color-bg .section-title-top.white,
 .dark-color-bg .section-title.white,
 .dark-color-bg .about-the-team-paragraph {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 .dark-color-bg .color-line.white {
-  background-color: var(--on-main);
+  background-color: var(--on-gold);
 }
 /* Blog post "Our Latest Stories" band, 404 page, gallery "+" overlay, selects */
 .filled-section.main,
 ._404,
 .office-gallery-lightbox-overlay,
 .field-select {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 /* Mobile call bar (gold strip): dark labels and icons */
 .callbar-link {
-  color: var(--on-main);
+  color: var(--on-gold);
 }
 .callbar-phone {
   background-image: url(/images/site/phone-dark.svg);
