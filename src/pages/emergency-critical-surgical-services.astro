@@ -122,11 +122,11 @@ const steps = [
       <div class="text-center margin-50">
         <h4 class="section-title-top">WHAT TO EXPECT</h4>
         <h2 class="section-title">A Straightforward Path to Care</h2>
-        <div class="section-line-animation-div"><div style="width: 20%" class="color-line"></div></div>
+        <div class="section-line-animation-div"><div class="color-line"></div></div>
       </div>
       <div class="w-layout-grid services-homepage-grid-copy">
-        {steps.map((s) => (
-          <div class:list={["services-div-block", s.node]} data-ix="right">
+        {steps.map((s, i) => (
+          <div class:list={["services-div-block", s.node]} data-ix="right" data-ix-delay={String([0, 150, 300, 300][i] ?? 300)}>
             <img src={s.icon} alt="" class="graphic-icon homepage" loading="lazy" />
             <h3 class="featured-service-heading">{s.heading}</h3>
             <div class="section-line-animation-services-div"><div class="color-line-services"></div></div>
@@ -210,7 +210,7 @@ const steps = [
               <div class="field-group w-node-_2257e04f-3e41-cca9-98b2-e913b12fdc4a-c21a0a47">
                 <label for="Message" class="field-label">Your Message<span class="field-label-required"></span></label><textarea placeholder="" maxlength="5000" id="Message" name="Message" data-name="field" class="field-input w-input"></textarea>
               </div>
-              <input type="submit" class="button w-button" value="Send" />
+              <input type="submit" class="button w-button" value="Send" data-hover="lift" />
             </form>
             <div class="success-message w-form-done"><div>Thank you! Your submission has been received!</div></div>
             <div class="w-form-fail"><div>Oops! Something went wrong while submitting the form.</div></div>

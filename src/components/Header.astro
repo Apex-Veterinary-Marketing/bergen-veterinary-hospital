@@ -106,7 +106,7 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
                 </div></div>
               </div>
               <div class="nav-actions-contact nav-actions-contact-desktop">
-                <a href={site.bookingUrl} class="button navbar-button w-inline-block"><div class="text-button-navbar">{site.bookingLabel || "Book Now"}</div></a>
+                <a href={site.bookingUrl} class="button navbar-button w-inline-block" data-hover="lift"><div class="text-button-navbar">{site.bookingLabel || "Book Now"}</div></a>
               </div>
             </div>
           </div>
@@ -222,9 +222,14 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
   .header .navbar .header-icon,
   .header .navbar .practice-info-navbar { color: color-mix(in srgb, var(--text) calc(var(--hdr-p) * 100%), var(--white)); }
   .header .nav-actions-top { border-color: color-mix(in srgb, var(--text) calc(var(--hdr-p) * 100%), var(--white)); }
-  .header .line-animation-navbar { transition: width var(--motion-duration-slow) var(--motion-ease); background-color: currentColor; }
+  /* Nav underline (live a-23/a-24): grows 0 → 100% in 400ms, shrinks in 500ms, linear. */
+  .header .line-animation-navbar { transition: width var(--motion-duration-ix-hover) linear; background-color: currentColor; }
   .header .line-animation-block { color: color-mix(in srgb, var(--text) calc(var(--hdr-p) * 100%), var(--white)); }
-  .header .line-animation-block:hover .line-animation-navbar { width: 100%; }
+  .header .line-animation-block:hover .line-animation-navbar { width: 100%; transition-duration: var(--motion-duration-ix-nav-line); }
+  /* Dropdown open (live a-23): fades in while rising from 12px to 1px over 500ms,
+     linear; it hides instantly on close, as on live. */
+  @keyframes ix-dropdown-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 1px, 0); } }
+  .header .dropdown-wrapper > .dropdown-list.w--open { animation: ix-dropdown-in var(--motion-duration-ix-hover) linear both; }
   .header .menu-button { border: 0; background: transparent; cursor: pointer; }
   /* Dropdown + mobile-menu open states (webflow.js adds the same classes) */
   /* Nested service lists start hidden (live: IX2 initial display:none); when open,
@@ -266,6 +271,7 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
       dd.querySelector(":scope > .w-dropdown-list")?.classList.toggle("w--open", isOpen);
       toggle.setAttribute("aria-expanded", String(isOpen));
       if (isOpen) closeAll(dd);
+      else dd.querySelectorAll("[data-dropdown]").forEach((sub) => setOpen(sub, false));
     };
     // Hover only where the nav isn't collapsed into the mobile menu and the
     // device can really hover (no tap-to-hover on touch screens).
@@ -282,13 +288,14 @@ const current = (href: string) => (path === href ? "w--current" : undefined);
       });
       toggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleOpen(); } });
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const topLevel = dd.classList.contains("dropdown-wrapper");
       dd.addEventListener("mouseenter", () => {
-        if (!hoverNav.matches) return;
+        if (!hoverNav.matches || !topLevel) return;
         clearTimeout(timer);
         if (!toggle.classList.contains("w--open")) { setOpen(dd, true); (dd as HTMLElement).dataset.hoverOpened = "1"; }
       });
       dd.addEventListener("mouseleave", () => {
-        if (!hoverNav.matches) return;
+        if (!hoverNav.matches || !topLevel) return;
         clearTimeout(timer);
         timer = setTimeout(() => { setOpen(dd, false); (dd as HTMLElement).dataset.hoverOpened = ""; }, HOVER_CLOSE_DELAY);
       });

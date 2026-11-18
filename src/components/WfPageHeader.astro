@@ -15,7 +15,7 @@ const { title, image = "/images/site/template-main-cover-image.jpg", titleClass 
 
 <div class="page-header">
   <div class="container w-container">
-    <div class="page-header-content">
+    <div class="page-header-content" data-ix="up" data-ix-delay="200" data-ix-media="desktop">
       {title && <h1 class={titleClass}>{title}</h1>}
       <slot />
     </div>

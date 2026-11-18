@@ -59,11 +59,11 @@ const serviceCards = [
       </video>
       <div class="container container-hero-home-page w-container">
         <div class="hero-content">
-          <div class="hero-tagline-home" data-ix="up">WELCOME TO</div>
+          <div class="hero-tagline-home" data-ix="left" data-ix-offset="2">WELCOME TO</div>
           <img src={site.logoColor || "/images/bergenvet-logo.webp"} alt={site.practiceName} class="image" />
-          <div class="cta-wrapper cta-wrapper-flex-home" data-ix="up" data-ix-delay="200">
-            <a href={pharmacyHref} target="_blank" rel="noopener" class="button w-inline-block w-node-b441c771-9792-221d-fc1c-5af677fc6a5f-59e177e8"><div class="text-button">Online pharmacy</div></a>
-            <a href={contactHref} class="button whithe-version services-button w-inline-block"><div class="text-button">Contact Us</div></a>
+          <div class="cta-wrapper cta-wrapper-flex-home" data-ix="up" data-ix-delay="500" data-ix-offset="2">
+            <a href={pharmacyHref} target="_blank" rel="noopener" class="button w-inline-block w-node-b441c771-9792-221d-fc1c-5af677fc6a5f-59e177e8" data-hover="lift"><div class="text-button">Online pharmacy</div></a>
+            <a href={contactHref} class="button whithe-version services-button w-inline-block" data-hover="lift"><div class="text-button">Contact Us</div></a>
           </div>
         </div>
       </div>
@@ -74,13 +74,13 @@ const serviceCards = [
     <div class="container collage-container w-container">
       <div class="mt-2 height-auto">
         <div class="gallery-grid">
-          <a href="#" class="office-gallery-lightbox height-auto-mobileut w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239240-f023923f" data-ix="left">
+          <a href="#" class="office-gallery-lightbox height-auto-mobileut w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239240-f023923f" data-ix="left" data-ix-offset="10">
             <img src="/images/site/gallery-building.jpg" alt="Bergen Veterinary Hospital building on Teaneck Rd" class="office-gallery-thumbnail gallery" />
           </a>
-          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239242-f023923f" data-ix="up">
+          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239242-f023923f" data-ix="up" data-ix-delay="100" data-ix-offset="10">
             <img src="/images/site/gallery-team-dog.jpg" alt="Bergen Veterinary Hospital team with a dog" class="office-gallery-thumbnail gallery top-20" />
           </a>
-          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-_2f0ce9bc-c039-8b97-b632-c7c4765423b0-f023923f" data-ix="up">
+          <a href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-_2f0ce9bc-c039-8b97-b632-c7c4765423b0-f023923f" data-ix="up" data-ix-delay="200" data-ix-offset="10">
             <img src="/images/site/gallery-exam.jpg" alt="Veterinary team examining a dog" class="office-gallery-thumbnail gallery top-20" />
           </a>
         </div>
@@ -112,7 +112,7 @@ const serviceCards = [
       </div>
       <div class="content-center">
         <div class="text-block-practice-information">
-          <p class="paragraph first-section-home" data-ix="up">
+          <p class="paragraph first-section-home" data-ix="up" data-ix-delay="100">
             Bergen Veterinary Hospital proudly serves New Jersey. We take pride in providing our patients with the best care, doing everything in our hands for the health and safety of your
             four-legged friends. We work to make sure your pet is the healthiest they can be, and to reciprocate the unconditional love they give to us.
           </p>
@@ -154,7 +154,7 @@ const serviceCards = [
     <div class="w-layout-blockcontainer container services-section w-container">
       <div class="w-layout-grid services-homepage-grid">
         {serviceCards.map((card, i) => (
-          <div class:list={["services-div-block", card.node]} data-ix="right">
+          <div class:list={["services-div-block", card.node]} data-ix="right" data-ix-delay={String(i * 150)}>
             <img src={card.icon} alt="" class="graphic-icon homepage" loading="lazy" />
             <h3 class="featured-service-heading">{card.heading}</h3>
             <div class="section-line-animation-services-div"><div class="color-line-services"></div></div>
@@ -188,8 +188,8 @@ const serviceCards = [
               </div>
             ))}
           </div>
-          <button type="button" class="left-arrow w-slider-arrow-left" aria-label="Previous testimonial" data-slider-prev><div class="iconleft w-icon-slider-left"></div></button>
-          <button type="button" class="right-arrow w-slider-arrow-right" aria-label="Next testimonial" data-slider-next><div class="icon-right w-icon-slider-right"></div></button>
+          <div class="left-arrow w-slider-arrow-left" role="button" tabindex="0" aria-label="Previous testimonial" data-slider-prev><div class="iconleft w-icon-slider-left"></div></div>
+          <div class="right-arrow w-slider-arrow-right" role="button" tabindex="0" aria-label="Next testimonial" data-slider-next><div class="icon-right w-icon-slider-right"></div></div>
           <div class="slide-nav w-slider-nav w-slider-nav-invert w-round" data-slider-nav>
             {testimonials.map((_, i) => (
               <button type="button" class:list={["w-slider-dot", i === 0 && "w-active"]} aria-label={`Show slide ${i + 1} of ${testimonials.length}`}></button>
@@ -204,8 +204,6 @@ const serviceCards = [
 <style is:global>
   /* Webflow w-slider "slide" animation: every slide is translated by the active index. */
   .w-slider .w-slide { transition: transform var(--motion-duration-slide) var(--motion-ease-webflow); }
-  .w-slider button.w-slider-arrow-left,
-  .w-slider button.w-slider-arrow-right,
   .w-slider button.w-slider-dot { border: 0; padding: 0; background-color: transparent; font: inherit; color: inherit; }
   .w-slider button.w-slider-dot { background-color: var(--wf-ffffff66); }
   .w-slider button.w-slider-dot.w-active { background-color: var(--white); }
@@ -230,8 +228,14 @@ const serviceCards = [
       });
       dots.forEach((d, n) => d.classList.toggle("w-active", n === index));
     };
-    slider.querySelector("[data-slider-prev]")?.addEventListener("click", () => go(index - 1));
-    slider.querySelector("[data-slider-next]")?.addEventListener("click", () => go(index + 1));
+    // Arrows are Webflow's own div[role=button] (a <button> clipped the right arrow's icon).
+    const arrow = (sel: string, d: number) => {
+      const el = slider.querySelector<HTMLElement>(sel);
+      el?.addEventListener("click", () => go(index + d));
+      el?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(index + d); } });
+    };
+    arrow("[data-slider-prev]", -1);
+    arrow("[data-slider-next]", 1);
     dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
     let x0: number | null = null;
     slider.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });

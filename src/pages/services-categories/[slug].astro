@@ -25,7 +25,7 @@ const services = (await getServicesByCategory(category.id)).sort((a, b) => a.dat
 <BaseLayout title={site.practiceName} titleTemplate="full" description={`${category.data.name} services at ${site.practiceName}.`} breadcrumb={category.data.name}>
   <div class="page-header">
     <div class="container w-container">
-      <div class="page-header-content"><h1 class="display-1 banner-title">{category.data.name}</h1></div>
+      <div class="page-header-content" data-ix="up" data-ix-delay="200" data-ix-media="desktop"><h1 class="display-1 banner-title">{category.data.name}</h1></div>
     </div>
     <div class="page-header-overlay"></div>
     <img src="/images/site/template-main-cover-image.jpg" alt="" class="page-header-background-image" />

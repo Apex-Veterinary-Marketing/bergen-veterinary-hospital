@@ -3,10 +3,18 @@
 // replica pages. Mounted once from BaseLayout. Every page opts in with
 // attributes/classes only — no per-page script needed for these:
 //
-//   data-ix="up|left|right|fade"   entrance as measured on the live site: fade
-//                                  in while sliding --ix-distance (100px) from
-//                                  that side, when scrolled into view.
-//   data-ix-delay="200"            optional delay (ms).
+//   data-ix="up|left|right|shrink|fade-out"
+//                                  Webflow IX2 preset entrances, exactly as the
+//                                  live site's interaction config defines them:
+//                                  slideInBottom/Left/Right = fade in while moving
+//                                  100px; shrinkIn = scale 1.25 → 1; all 1000ms
+//                                  outQuart. fadeOut = 1000ms inQuart to 0.
+//   data-ix-delay="200"            delay (ms), per element as on live.
+//   data-ix-offset="20"            Webflow "scroll offset": starts once the element
+//                                  is this % of the viewport height above the
+//                                  bottom edge (default 20).
+//   data-ix-media="desktop|tablet-up"  only at ≥992px (Webflow "main") or ≥768px.
+//   data-hover="lift"              Webflow "Button Animation": rises 6px on hover.
 //   .rm-trigger                    opens the "How'd we do?" review popup
 //                                  (ReviewPopup.astro, in the footer).
 //   form[data-mailto-form]         a Webflow-native form. Webflow's form backend
@@ -21,13 +29,37 @@ const site = await getSiteInfo();
 ---
 
 <style is:global>
-  [data-ix] { transition: opacity var(--motion-duration-ix) var(--motion-ease-webflow), transform var(--motion-duration-ix) var(--motion-ease-webflow); }
-  .w-mod-js [data-ix]:not(.ix-in) { opacity: 0; }
-  .w-mod-js [data-ix="up"]:not(.ix-in) { transform: translate3d(0, var(--ix-distance), 0); }
-  .w-mod-js [data-ix="left"]:not(.ix-in) { transform: translate3d(calc(-1 * var(--ix-distance)), 0, 0); }
-  .w-mod-js [data-ix="right"]:not(.ix-in) { transform: translate3d(var(--ix-distance), 0, 0); }
+  /* Webflow IX2 presets (live config): 1000ms outQuart in, inQuart out. The
+     hidden start state applies only once JS runs (.w-mod-js) and the element's
+     media query matches (.ix-on, set by the script). */
+  .ix-on[data-ix] { transition: opacity var(--motion-duration-ix) var(--motion-ease-ix-out), transform var(--motion-duration-ix) var(--motion-ease-ix-out); }
+  .w-mod-js .ix-on[data-ix]:not(.ix-in):not([data-ix="fade-out"]) { opacity: 0; }
+  .w-mod-js .ix-on[data-ix="up"]:not(.ix-in) { transform: translate3d(0, var(--ix-distance), 0); }
+  .w-mod-js .ix-on[data-ix="left"]:not(.ix-in) { transform: translate3d(calc(-1 * var(--ix-distance)), 0, 0); }
+  .w-mod-js .ix-on[data-ix="right"]:not(.ix-in) { transform: translate3d(var(--ix-distance), 0, 0); }
+  .w-mod-js .ix-on[data-ix="shrink"]:not(.ix-in) { transform: scale(var(--ix-shrink-from)); }
+  .ix-on[data-ix="fade-out"] { transition: opacity var(--motion-duration-ix) var(--motion-ease-ix-in); }
+  .ix-on[data-ix="fade-out"].ix-in { opacity: 0; }
+  /* "Button Animation" (a-26/a-27): lift 6px in 200ms, back in 200ms, linear. */
+  [data-hover="lift"] { transition: transform var(--motion-duration-base) linear; }
+  [data-hover="lift"]:hover { transform: translate3d(0, var(--ix-lift), 0); }
+  /* "Line Animation Hover" (a-28/a-29): hovering a section heading block grows
+     its gold underline 20% → 50% over 700ms, back over 500ms, linear. */
+  .text-center .section-line-animation-div .color-line { transition: width var(--motion-duration-ix-hover) linear; }
+  .text-center:hover .section-line-animation-div .color-line { width: 50%; transition-duration: var(--motion-duration-ix-line); }
+  /* "Line Animation Services Hover" (a-30/a-31): card line 20% → 40%, 500ms linear. */
+  .services-div-block .color-line-services { transition: width var(--motion-duration-ix-hover) linear; }
+  .services-div-block:hover .color-line-services { width: 40%; }
+  /* "Office Gallery Hover" (a-2/a-3), home collage and photo gallery: photo zooms
+     to 112.5% and the "+" overlay fades in, 500ms linear both ways. */
+  .office-gallery-lightbox .office-gallery-thumbnail { transition: transform var(--motion-duration-ix-hover) linear; }
+  .office-gallery-lightbox:hover .office-gallery-thumbnail { transform: scale(1.125); }
+  .office-gallery-lightbox .office-gallery-lightbox-overlay { opacity: 0; transition: opacity var(--motion-duration-ix-hover) linear; }
+  .office-gallery-lightbox:hover .office-gallery-lightbox-overlay,
+  .office-gallery-lightbox:focus-visible .office-gallery-lightbox-overlay { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
-    .w-mod-js [data-ix]:not(.ix-in) { opacity: 1; transform: none; }
+    .w-mod-js .ix-on[data-ix]:not(.ix-in) { opacity: 1; transform: none; }
+    [data-hover="lift"]:hover { transform: none; }
   }
   /* Lightbox fade (webflow.css starts backdrop + view at opacity 0; webflow.js fades them in). */
   .w-lightbox-backdrop { transition: opacity var(--motion-duration-slow) var(--motion-ease-webflow); }
@@ -41,17 +73,31 @@ const site = await getSiteInfo();
 </script>
 
 <script>
-  // Entrances (live: Webflow IX2 "scroll into view").
-  const ixEls = document.querySelectorAll<HTMLElement>("[data-ix]");
-  const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); io.unobserve(e.target); } }),
-      { threshold: 0.15 }
-    );
-    ixEls.forEach((el) => io.observe(el));
-  } else ixEls.forEach(show);
-  setTimeout(() => ixEls.forEach((el) => el.classList.add("ix-in")), 4000); // failsafe
+  // Entrances (live: Webflow IX2 "scroll into view" presets). Each element plays
+  // once, when its top passes data-ix-offset% of the viewport above the bottom
+  // edge (Webflow's scroll offset), after its own delay.
+  {
+    const MEDIA: Record<string, string> = { desktop: "(min-width: 992px)", "tablet-up": "(min-width: 768px)" };
+    const ixEls = [...document.querySelectorAll<HTMLElement>("[data-ix]")].filter((el) => {
+      const mq = el.dataset.ixMedia && MEDIA[el.dataset.ixMedia];
+      return !mq || matchMedia(mq).matches;
+    });
+    const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
+    ixEls.forEach((el) => el.classList.add("ix-on"));
+    if ("IntersectionObserver" in window) {
+      const observers = new Map<string, IntersectionObserver>();
+      ixEls.forEach((el) => {
+        const off = el.dataset.ixOffset ?? "20";
+        if (!observers.has(off)) {
+          observers.set(off, new IntersectionObserver(
+            (entries, obs) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); obs.unobserve(e.target); } }),
+            { rootMargin: `0px 0px -${off}% 0px`, threshold: 0 }
+          ));
+        }
+        observers.get(off)!.observe(el);
+      });
+    } else ixEls.forEach(show);
+  }
 
   // Lightbox (live: webflow.js w-lightbox). <a class="w-lightbox" href="full.jpg"
   // data-lightbox="group"> opens Webflow's own lightbox markup (styled by

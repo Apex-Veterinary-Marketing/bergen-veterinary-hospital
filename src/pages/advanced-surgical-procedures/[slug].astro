@@ -29,14 +29,14 @@ const bodies = (await Promise.all(procedure.data.contentBlocks.map((b) => clean(
 <BaseLayout title={site.practiceName} titleTemplate="full" description={procedure.data.metaDescription} breadcrumb={procedure.data.name}>
   <section class="page-header">
     <div class="w-layout-blockcontainer container w-container">
-      <div class="page-header-content">
+      <div class="page-header-content" data-ix="up" data-ix-delay="200" data-ix-media="desktop">
         <div class="page-pre-heading">We are here to help</div>
         <h1>{procedure.data.name}</h1>
       </div>
     </div>
     <div class="page-header-overlay"></div>
     <img src="/images/site/template-main-cover-image.jpg" alt="" class="page-header-background-image" />
-    <div class="page-header-fade-out-block"></div>
+    <div class="page-header-fade-out-block" data-ix="fade-out" data-ix-delay="400" data-ix-offset="0"></div>
   </section>
   <section class="general-section">
     <div class="w-layout-blockcontainer container w-container">

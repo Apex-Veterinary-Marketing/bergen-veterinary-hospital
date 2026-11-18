@@ -163,7 +163,18 @@
   --motion-stagger: 80ms; /* delay step between staggered siblings */
   --motion-duration-slide: 500ms; /* Webflow slider slide duration (data-duration="500") */
   --motion-duration-nav: 400ms; /* Webflow mobile-menu slide (data-duration="400") */
-  --motion-duration-ix: 800ms; /* Webflow IX2 entrance fade/rise on the replica pages */
+  --motion-duration-ix: 1000ms; /* Webflow IX2 preset entrances (slideIn, shrinkIn, fadeOut) — live: 1000ms */
+  --motion-ease-ix-out: cubic-bezier(0.165, 0.84, 0.44, 1); /* Webflow "outQuart" (preset entrances) */
+  --motion-ease-ix-in: cubic-bezier(0.895, 0.03, 0.685, 0.22); /* Webflow "inQuart" (fadeOut preset) */
+  --motion-ease-ix-inout: cubic-bezier(0.42, 0, 0.58, 1); /* Webflow "easeInOut" (review popup) */
+  --motion-duration-ix-line: 700ms; /* section underline grow (live a-28) */
+  --motion-duration-ix-hover: 500ms; /* live hover-out / gallery / nav dropdown fade (500ms) */
+  --motion-duration-ix-nav-line: 400ms; /* nav underline grow (live a-23) */
+  --ix-shrink-from: 1.25; /* shrinkIn preset start scale */
+  --ix-lift: -6px; /* "Button Animation" hover lift */
+  --motion-duration-instant: 100ms; /* review-popup paw hover grow (live a-7) */
+  --rm-space-top: 7.5rem; /* review popup: room above the modal for the pug that peeks over it */
+  --rm-form-width: 760px; /* review popup: wider modal for the feedback form step */
   --motion-ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19); /* Webflow easeInCubic (card hover) */
   --motion-ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06); /* Webflow easeInQuint (card hover) */
   --motion-ease-webflow: cubic-bezier(0.25, 0.1, 0.25, 1); /* Webflow's default "ease" curve */

@@ -153,3 +153,9 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 .callbar-phone {
   background-image: url(/images/site/phone-dark.svg);
 }
+
+/* Blog cards: the live date is cream (#fff7e7) on the white card, nearly
+   invisible; it uses the card's grey text color instead (client request). */
+.blog-post-date {
+  color: var(--wf-666f77);
+}

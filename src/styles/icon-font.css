@@ -26,8 +26,10 @@
   font-display: block;
 }
 
-[class^="icon-"],
-[class*=" icon-"] {
+/* Bergen: skip Webflow's own icons (e.g. the slider arrow "icon-right w-icon-slider-right"),
+   which use the webflow-icons font from public/css/webflow.css. */
+[class^="icon-"]:not([class*="w-icon-"]),
+[class*=" icon-"]:not([class*="w-icon-"]) {
   font-family: "icomoon" !important;
   speak: never;
   font-style: normal;

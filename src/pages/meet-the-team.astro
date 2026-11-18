@@ -29,13 +29,13 @@ const doctors = await getAllDoctors();
       <div class="w-dyn-list">
         <div role="list" class="w-dyn-items">
           {doctors.map((doctor) => (
-            <div role="listitem" class="doctors-flex w-dyn-item" data-ix="up" data-ix-desktop>
-              <div class="doctor-box-image-wrapper meet-the-doctor" data-ix="left">
+            <div role="listitem" class="doctors-flex w-dyn-item" data-ix="up" data-ix-delay="200" data-ix-media="desktop">
+              <div class="doctor-box-image-wrapper meet-the-doctor" data-ix="left" data-ix-delay="300">
                 {doctor.data.mainImage && (
                   <Image src={doctor.data.mainImage} alt={doctor.data.imageAltText || "Doctor's Headshot"} class="image-fluid rounded-corners" widths={[480, 800, 1080]} sizes="(max-width: 767px) 100vw, 480px" />
                 )}
               </div>
-              <div class="doctor-box-content" data-ix="up">
+              <div class="doctor-box-content" data-ix="up" data-ix-offset="0">
                 <div class="doctor-box-heading-wrapper">
                   <div class="pre-heading">Meet</div>
                   <h2 class="heading-40 doctors-bio">{doctor.data.name}</h2>
@@ -46,12 +46,6 @@ const doctors = await getAllDoctors();
           ))}
         </div>
       </div>
-      <script is:inline>
-        // Live: the whole .doctors-flex item slides in from the bottom only at ≥992px
-        // (its IX2 event is "main" breakpoint only); below that only the inner boxes animate.
-        if (!window.matchMedia("(min-width: 992px)").matches)
-          document.querySelectorAll("[data-ix-desktop]").forEach((el) => el.removeAttribute("data-ix"));
-      </script>
     </div>
   </div>
 
@@ -91,7 +85,7 @@ const doctors = await getAllDoctors();
         <div class="section-line-animation-div"><div class="color-line white"></div></div>
       </div>
       <div class="center-content">
-        <p class="about-the-team-paragraph">
+        <p class="about-the-team-paragraph" data-ix="up">
           At Bergen Veterinary Hospital, we are committed to delivering top-notch veterinary care for your beloved pets. Our compassionate team is always eager to assist with any questions or concerns you
           may have while at our clinic, and we genuinely enjoy connecting with our clients to make you and your furry companions feel at ease. From our front desk staff to our experienced veterinarians and
           dedicated support staff, we work in harmony to provide exceptional service at every stage of your pet's healthcare journey.

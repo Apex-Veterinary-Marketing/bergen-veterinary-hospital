@@ -81,51 +81,111 @@ const reviews = [
 </div>
 
 <style is:global>
-  /* Live IX2: wrapper fades in, modal settles from a slight scale; stages swap by display. */
-  .rm-wrapper.main.is-open { display: flex; animation: motion-fade-in var(--motion-duration-slow) var(--motion-ease-webflow); }
-  .rm-wrapper.main.is-open .rm-modal.main { animation: motion-pop var(--motion-duration-slow) var(--motion-ease-webflow); }
-  [data-rm] .rm-modal-wrapper .rm-content { display: none; }
+  /* Timings from the live IX2 config. Open (a-13): the overlay fades in over
+     500ms, linear. Close (a-6): hides at once and resets to the first step. */
+  @keyframes rm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .rm-wrapper.main.is-open { display: flex; animation: rm-fade-in var(--motion-duration-ix-hover) linear both; }
+  /* Steps (a-9/a-10): the current one fades out in 200ms, then the next shows
+     and fades in over 500ms. */
+  [data-rm] .rm-modal-wrapper .rm-content { display: none; opacity: 0; transition: opacity var(--motion-duration-ix-hover) linear; }
   [data-rm] .rm-modal-wrapper .rm-content.is-active { display: flex; }
+  [data-rm] .rm-modal-wrapper .rm-content.is-shown { opacity: 1; }
+  [data-rm] .rm-modal-wrapper .rm-content.is-leaving { opacity: 0; transition-duration: var(--motion-duration-base); }
   [data-rm] .rm-modal .rm-pet { display: none; }
   [data-rm] .rm-modal .rm-pet.is-active { display: block; }
   [data-rm] .close { cursor: pointer; }
+  /* Like / Dislike paws (a-7/a-8, desktop): the paw grows to 110% in 100ms
+     (easeInOut) and three small icons fly in from below over 200ms after 100ms;
+     on leave they fade out over 500ms and the paw settles back. */
+  [data-rm] .rm-options-image { transition: transform var(--motion-duration-ix-hover) linear; }
+  [data-rm] .rm-option-deco-1,
+  [data-rm] .rm-option-deco-2,
+  [data-rm] .rm-option-deco-3 {
+    opacity: 0;
+    transition: opacity var(--motion-duration-ix-hover) var(--motion-ease-ix-inout), transform 0ms linear var(--motion-duration-ix-hover);
+  }
+  [data-rm] .rm-option-deco-1 { transform: translate3d(40px, 48px, 0); }
+  [data-rm] .rm-option-deco-2 { transform: translate3d(0, 48px, 0); }
+  [data-rm] .rm-option-deco-3 { transform: translate3d(-32px, 48px, 0); }
+  @media (min-width: 992px) {
+    [data-rm] .rm-options-link-block:hover .rm-options-image { transform: scale(1.1); transition: transform var(--motion-duration-instant) var(--motion-ease-ix-inout); }
+    [data-rm] .rm-options-link-block:hover .rm-option-deco-1,
+    [data-rm] .rm-options-link-block:hover .rm-option-deco-2,
+    [data-rm] .rm-options-link-block:hover .rm-option-deco-3 {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity var(--motion-duration-base) var(--motion-ease-ix-inout) var(--motion-duration-instant), transform var(--motion-duration-base) var(--motion-ease-ix-inout) var(--motion-duration-instant);
+    }
+    /* Review-site buttons (a-11/a-12): icon circle grows to 110%, 200ms easeInOut. */
+    [data-rm] .rm-social-link-block:hover .rm-social-icon-wrapper { transform: scale(1.1); }
+  }
+  [data-rm] .rm-social-icon-wrapper { transition: transform var(--motion-duration-base) var(--motion-ease-ix-inout); }
+  /* Feedback-form step: a wider modal (the form needs the room), centered, with
+     space above for the pug; the step scrolls inside if the window is short. */
+  [data-rm] .rm-wrapper.main { box-sizing: border-box; padding: var(--rm-space-top) var(--space-md) var(--space-lg); }
+  [data-rm] .rm-modal.main.is-form { max-width: var(--rm-form-width); }
+  [data-rm] .rm-modal.main.is-form .rm-modal-wrapper { max-height: calc(100vh - var(--rm-space-top) - var(--space-lg)); overflow-y: auto; align-items: flex-start; }
   /* Gravity Forms iframe inside the modal: full width of the content column. */
   [data-rm] .rm-gf-embed { width: 100%; }
   [data-rm] .rm-gf-embed iframe { display: block; width: 100%; border: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .rm-wrapper.main.is-open { animation: none; }
+    [data-rm] .rm-modal-wrapper .rm-content { transition: none; }
+  }
 </style>
 
 <script>
   const root = document.querySelector<HTMLElement>("[data-rm]");
   if (root) {
     const wrapper = root.querySelector<HTMLElement>("[data-rm-wrapper]")!;
-    const stage = (n: string) => {
-      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.toggle("is-active", s.dataset.rmStage === n));
+    const modal = root.querySelector<HTMLElement>("[data-rm-modal]")!;
+    const stages = [...root.querySelectorAll<HTMLElement>("[data-rm-stage]")];
+    const STEP_OUT_MS = 200; // live a-9/a-10: current step fades out in 200ms
+    let swapTimer: ReturnType<typeof setTimeout> | undefined;
+    const setPet = (n: string) => {
       const pet = n === "2" ? "happy" : n === "3" ? "sad" : "neutral";
       root.querySelectorAll<HTMLElement>("[data-rm-pet]").forEach((p) => p.classList.toggle("is-active", p.dataset.rmPet === pet));
+    };
+    const showStage = (n: string) => {
+      stages.forEach((s) => s.classList.remove("is-active", "is-shown", "is-leaving"));
+      const next = stages.find((s) => s.dataset.rmStage === n)!;
+      next.classList.add("is-active");
+      modal.classList.toggle("is-form", n === "3");
+      setPet(n);
       // Load the Gravity Forms feedback form the first time its step opens
       // (not on every page view); WebflowInteractions sizes it to its content.
       const form = root.querySelector<HTMLIFrameElement>("[data-rm-form]");
       if (n === "3" && form && !form.getAttribute("src")) form.src = form.dataset.src!;
+      requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("is-shown")));
+    };
+    const goTo = (n: string) => {
+      const current = stages.find((s) => s.classList.contains("is-active"));
+      clearTimeout(swapTimer);
+      if (!current) return showStage(n);
+      current.classList.add("is-leaving");
+      swapTimer = setTimeout(() => showStage(n), STEP_OUT_MS);
     };
     let lastFocus: Element | null = null;
     const open = () => {
       lastFocus = document.activeElement;
-      stage("1");
+      clearTimeout(swapTimer);
+      showStage("1");
       wrapper.classList.add("is-open");
       document.body.classList.add("has-open-modal");
       root.querySelector<HTMLElement>("[data-rm-close]")?.focus();
     };
     const close = () => {
+      clearTimeout(swapTimer);
       wrapper.classList.remove("is-open");
       document.body.classList.remove("has-open-modal");
       (lastFocus as HTMLElement | null)?.focus?.();
     };
-    stage("1");
+    showStage("1");
     document.addEventListener("click", (e) => {
       const t = (e.target as Element).closest(".rm-trigger");
       if (t) { e.preventDefault(); open(); }
     });
-    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); stage(a.dataset.rmGo!); }));
+    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(a.dataset.rmGo!); }));
     const closeBtn = root.querySelector<HTMLElement>("[data-rm-close]")!;
     closeBtn.addEventListener("click", close);
     closeBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); } });

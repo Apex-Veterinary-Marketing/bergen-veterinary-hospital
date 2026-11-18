@@ -90,11 +90,11 @@ if (service.data.manualSchema) {
 >
   <div class="page-header">
     <div class="container w-container">
-      <div class="page-header-content">
+      <div class="page-header-content" data-ix="up" data-ix-delay="200" data-ix-media="desktop">
         <div class="page-pre-heading">We are here to help</div>
         <h1 class="display-1 services">{heading}</h1>
         <div class="cta-wrapper cta-wrapper-flex cta-wrapper-large">
-          <a href={contactHref} class="button whithe-version services-button w-inline-block"><div class="text-button">Contact Us</div></a>
+          <a href={contactHref} class="button whithe-version services-button w-inline-block" data-hover="lift"><div class="text-button">Contact Us</div></a>
         </div>
       </div>
     </div>
@@ -102,7 +102,7 @@ if (service.data.manualSchema) {
     {service.data.pageHeaderImage
       ? <Image src={service.data.pageHeaderImage} alt="" class="page-header-background-image" widths={[800, 1280, 1920]} sizes="100vw" />
       : <img src="/images/site/template-main-cover-image.jpg" alt="" class="page-header-background-image" />}
-    <div class="page-header-fade-out-block"></div>
+    <div class="page-header-fade-out-block" data-ix="fade-out" data-ix-delay="400" data-ix-offset="0"></div>
   </div>
 
   <div class="general-section no-margin services-content">

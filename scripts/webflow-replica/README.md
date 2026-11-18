@@ -19,3 +19,19 @@ port one live page at a time.
    site-webflow.css with out.css, keeping its first-line comment updated.
 
 `public/css/webflow.css` is Webflow's framework CSS (shared by every page), served unchanged.
+
+## Matching animations (Webflow IX2)
+
+The exact live timings are in the site's own interaction config, not in the CSS:
+
+1. Download the live site script (`js/<site>.*.js` in the page `<head>`) and its
+   `achunk` files (their names are in the main script's `r.u=` map); the chunk
+   containing `ix2").init(` holds the config. Extract the object passed to
+   `init(` into `ix2.json` (events, actionLists).
+2. Save the live pages' HTML, then
+   `node scripts/webflow-replica/ixmap.cjs <dir with ixjs/ix2.json and pages/> [eventTypeRegex]`
+   lists every event with its element, preset, delay, scroll offset and breakpoints.
+3. Presets (in Webflow's runtime): slideInBottom/Left/Right = 100px + fade, shrinkIn =
+   scale 1.25, all 1000ms "outQuart"; fadeOut = 1000ms "inQuart". An empty easing is
+   linear. Apply them with `data-ix`, `data-ix-delay`, `data-ix-offset`, `data-ix-media`
+   (see src/components/WebflowInteractions.astro).
