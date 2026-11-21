@@ -9,6 +9,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WebflowInteractions from "../components/WebflowInteractions.astro";
 import AccessibilityWidget from "../components/AccessibilityWidget.astro";
+import CherryWidget from "../components/CherryWidget.astro";
 import MotionLayer from "../components/MotionLayer.astro";
 import { getSiteSchemaNodes, buildBreadcrumb, normalizeIds } from "../lib/schema/organization";
 import { getImage } from "astro:assets";
@@ -179,6 +180,8 @@ const graph = normalizeIds(
     )}
     <WebflowInteractions />
     {accessibilityWidget && <AccessibilityWidget />}
+    <!-- Cherry financing floating estimator (live: site-wide head code) -->
+    <CherryWidget variant="floating" />
 
     <style is:global>
       /* Base element styles come from the Webflow replica (public/css/webflow.css +

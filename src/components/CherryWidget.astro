@@ -1,0 +1,82 @@
+---
+// Cherry financing widget (withcherry.com), copied from the live Webflow site
+// (site 68a5ce937641e4e959e1780e, added 2026-11-20).
+//
+// variant="floating" — site-wide floating estimator (live: Project Settings →
+//   head code). Mounted once from BaseLayout.
+// variant="page" — the inline hero / calculator / how-it-works / FAQ widgets
+//   (live: code embed at the top of Payment Options' payment section).
+//
+// The live embed also loads a Google Fonts sheet with ~11 families; the widget
+// is configured for Montserrat only, so only Montserrat is loaded here.
+interface Props {
+  variant: "floating" | "page";
+}
+const { variant } = Astro.props;
+
+const variables = {
+  slug: "bergen-veterinary-hospital",
+  name: "Bergen Veterinary Hospital",
+  images: [34],
+  customLogo: "",
+  defaultPurchaseAmount: 750,
+  customImage: "",
+  imageCategory: "veterinary",
+  language: "en",
+};
+const baseStyles = {
+  primaryColor: "#c38940",
+  secondaryColor: "#c3894010",
+  fontFamily: "Montserrat",
+  headerFontFamily: "Montserrat",
+};
+const config =
+  variant === "floating"
+    ? {
+        debug: false,
+        variables,
+        styles: {
+          ...baseStyles,
+          floatingEstimator: {
+            position: "bottom-right",
+            offset: { x: "0px", y: "0px" },
+            zIndex: 9999,
+            ctaFontFamily: "Montserrat",
+            bodyFontFamily: "Montserrat",
+            ctaColor: "#c38940",
+            ctaTextColor: "#FFFFFF",
+          },
+        },
+      }
+    : { debug: false, variables, styles: baseStyles };
+const widgets = variant === "floating" ? ["floatingEstimator"] : ["hero", "calculator", "howitworks", "faq"];
+---
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet" />
+<script is:inline define:vars={{ config, widgets }}>
+  (function (w, d, s, o, f, js, fjs) {
+    w[o] = w[o] || function () {
+      (w[o].q = w[o].q || []).push(arguments);
+    };
+    (js = d.createElement(s)), (fjs = d.getElementsByTagName(s)[0]);
+    js.id = o;
+    js.src = f;
+    js.async = 1;
+    fjs.parentNode.insertBefore(js, fjs);
+  })(window, document, "script", "_hw", "https://files.withcherry.com/widgets/widget.js");
+  _hw("init", config, widgets);
+</script>
+{
+  variant === "floating" ? (
+    <div id="floatingEstimator" />
+  ) : (
+    <>
+      <div id="all" />
+      <div id="hero" />
+      <div id="calculator" />
+      <div id="howitworks" />
+      <div id="testimony" />
+      <div id="faq" />
+    </>
+  )
+}
