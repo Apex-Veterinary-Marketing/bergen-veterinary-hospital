@@ -76,5 +76,15 @@ export default defineConfig({
     // Linked from the live FAQ but never existed on Webflow (404 there); the
     // link text is about orthopedic surgery, so send it to that service.
     '/services/fracture-dislocation': '/services/orthopedics',
+    "/ear-surgery": "/services",
+    "/cancer-surgery": "/services",
+    "/cataract-surgery": "/services",
+    "/laboratory": "/services/pet-diagnostic-lab-near-me",
+    "/experiencing-an-emergency": "/services/emergency-care",
+    "/pet-dentistry-in-teaneck-nj": "/services/dental-radiography-near-me",
+    "/spay-and-neuter-in-teaneck-nj": "/services/spay-neuter-near-me",
+    "/comprehensive-physical-exams": "/services/pet-examinations-near-me",
+    "/hospital-tour": "/photo-gallery",
+    "/meet-our-doctors": "/meet-the-team",
   },
 });

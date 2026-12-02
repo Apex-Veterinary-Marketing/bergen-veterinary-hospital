@@ -1,0 +1,22 @@
+# Permanent (301) redirects, served by Cloudflare before any page.
+# Added by skeleton-launch-prep 2026-12-02 (old Webflow URLs)
+/ear-surgery /services 301
+/ear-surgery/ /services 301
+/cancer-surgery /services 301
+/cancer-surgery/ /services 301
+/cataract-surgery /services 301
+/cataract-surgery/ /services 301
+/laboratory /services/pet-diagnostic-lab-near-me 301
+/laboratory/ /services/pet-diagnostic-lab-near-me 301
+/experiencing-an-emergency /services/emergency-care 301
+/experiencing-an-emergency/ /services/emergency-care 301
+/pet-dentistry-in-teaneck-nj /services/dental-radiography-near-me 301
+/pet-dentistry-in-teaneck-nj/ /services/dental-radiography-near-me 301
+/spay-and-neuter-in-teaneck-nj /services/spay-neuter-near-me 301
+/spay-and-neuter-in-teaneck-nj/ /services/spay-neuter-near-me 301
+/comprehensive-physical-exams /services/pet-examinations-near-me 301
+/comprehensive-physical-exams/ /services/pet-examinations-near-me 301
+/hospital-tour /photo-gallery 301
+/hospital-tour/ /photo-gallery 301
+/meet-our-doctors /meet-the-team 301
+/meet-our-doctors/ /meet-the-team 301
