@@ -15,11 +15,17 @@ import WfPageHeader from "./WfPageHeader.astro";
 export interface Props {
   title: string; // live <title> (full)
   heading?: string; // banner h1 (defaults to title)
-  description?: string;
+  description?: string; // defaults to the meta description every live form page shares
   gravityFormId?: number;
   jotform?: string; // Jotform form ID (not "formId": check:launch reads formId= as a Gravity Forms id)
 }
-const { title, heading = title, description, gravityFormId, jotform } = Astro.props;
+const {
+  title,
+  heading = title,
+  description = `Searching for a "vet near me"? Bergen Veterinary Hospital In Teaneck, NJ, Strives To Provide You With A Variety Of Forms That Can Simplify Caring For Your Pet.`,
+  gravityFormId,
+  jotform,
+} = Astro.props;
 const gfSrc = gravityFormId ? `https://onboarding.apexveterinarymarketing.com/gfembed/?f=${gravityFormId}` : undefined;
 const jfSrc = jotform ? `https://form.jotform.com/jsform/${jotform}` : undefined;
 ---
