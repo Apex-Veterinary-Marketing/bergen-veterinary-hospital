@@ -56,9 +56,9 @@
                           (white text stays AA even over a white page) */
 
   /* --- Brand ------------------------------------------------------------- */
-  --main: #95672e; /* primary brand as TEXT/links (Bergen: live gold #d8b282 darkened to 4.5:1 on white, same hue; gold fills use --wf-d8b282) */
-  --main-dark: #97672d; /* dark brand as TEXT, e.g. eyebrows (Bergen: live #ca914b darkened to 4.5:1, same hue; the gold footer/section fills use --wf-ca914b) */
-  --main-light: #95672e; /* accent TEXT on light surfaces (Bergen: same as --main; the live cream #fff7e7 fills use --wf-fff7e7) */
+  --main: #d8b282; /* primary brand; headings, links, primary buttons */
+  --main-dark: #ca914b; /* darkest brand; footer bg, deep sections, hovers */
+  --main-light: #fff7e7; /* lighter brand; accents, focus ring, link hover */
   --main-soft: #fffdf8; /* muted brand; subtle fills, borders on dark */
   --cta: #0d0d0d; /* the action color: primary CTA buttons (white text is AA on it) */
   --cta-hover: #000000; /* CTA hover/pressed */
@@ -76,15 +76,12 @@
    * Names for jobs the Base collection doesn't name. Each maps to a Tier 1
    * token by default. Re-point these (not the components) to change a role.
    * ---------------------------------------------------------------------- */
-  --heading: var(--text); /* h1-h6 color (Bergen: headings are body-text gray, as on the live site) */
+  --heading: var(--main); /* h1-h6 color */
   --on-main: var(--white); /* text/icons on --main surfaces */
-  --footer-gold: #9e6c2f; /* Bergen: footer fill — live #ca914b darkened (same hue) to the lightest shade where white text is 4.5:1 */
-  --icon-gold: #c38940; /* Bergen: social-icon circles — live #d8b282 darkened (same hue) to the lightest shade where white icons are 3:1 */
-  --on-gold: var(--cta); /* Bergen: text/icons on the live gold fills (--wf-d8b282 / --wf-ca914b / --wf-d8b78f) — near-black, white fails contrast there */
   --on-cta: var(--white); /* text/icons on --cta buttons. The generator sets this
                             to --main-dark instead when the brand accent is too
                             light for white text. */
-  --focus-ring: var(--text); /* :focus-visible outline color (Bergen: the cream --main-light is invisible on white) */
+  --focus-ring: var(--main-light); /* :focus-visible outline color */
 
   /* Header state (JS toggles .is-scrolled; Header.astro re-points these) */
   --header-bg: transparent;
@@ -92,7 +89,7 @@
 
   /* Footer */
   --footer-bg: var(--main-dark);
-  --footer-text: var(--white); /* Bergen: full white (85% white falls under 4.5:1 on the darkened --main-dark); unused by the replica footer, which styles itself */
+  --footer-text: var(--white-o85);
   --footer-heading: var(--white);
   --footer-border: var(--main-soft);
 
@@ -230,8 +227,6 @@
   --wf-bf214b: #bf214b;
   --wf-cccccc: #cccccc;
   --wf-cfcfcf: #cfcfcf;
-  --wf-ca914b: #ca914b; /* live --main-dark: gold footer / section fills */
-  --wf-d8b282: #d8b282; /* live --main: gold buttons, circles, FAQ bars, lines */
   --wf-d8b78f: #d8b78f;
   --wf-e4ebf3: #e4ebf3;
   --wf-e7effd: #e7effd;
@@ -245,6 +240,5 @@
   --wf-ff0000: #ff0000;
   --wf-ff8c00: #ff8c00;
   --wf-ffffff66: #ffffff66; /* Webflow slider dot */
-  --wf-fff7e7: #fff7e7; /* live --main-light: cream fills/borders, blog date on photos */
   --wf-ffffffa6: #ffffffa6;
 }
