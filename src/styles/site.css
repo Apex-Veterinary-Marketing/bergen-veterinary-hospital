@@ -90,6 +90,13 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
     bottom: 18px !important;
   }
 }
+/* ≤991px: the fixed mobile call bar (81px) covers the bottom of the screen;
+   lift the UserWay button above it (live sat on top of the bar). */
+@media only screen and (max-width: 991px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    bottom: 92px !important;
+  }
+}
 
 /* Blog cards: the live date is cream (#fff7e7) on the white card, nearly
    invisible; it uses the card's grey text color instead (client request). */

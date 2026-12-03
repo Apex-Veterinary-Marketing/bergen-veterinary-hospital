@@ -64,6 +64,12 @@ const widgets = variant === "floating" ? ["floatingEstimator"] : ["hero", "calcu
     js.async = 1;
     fjs.parentNode.insertBefore(js, fjs);
   })(window, document, "script", "_hw", "https://files.withcherry.com/widgets/widget.js");
+  // At ≤991px the fixed mobile call bar (81px) sits along the bottom: keep the
+  // floating estimator above it, on the left so it doesn't stack on UserWay.
+  if (config.styles && config.styles.floatingEstimator && window.innerWidth <= 991) {
+    config.styles.floatingEstimator.position = "bottom-left";
+    config.styles.floatingEstimator.offset = { x: "0px", y: "64px" };
+  }
   _hw("init", config, widgets);
 </script>
 {
